@@ -14,6 +14,31 @@ namespace ModelCopier
             InitializeComponent();
         }
 
+        private void OnWindowDragOver(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effects = DragDropEffects.Copy;
+                e.Handled = true;
+            }
+            else
+            {
+                e.Effects = DragDropEffects.None;
+            }
+        }
+
+        private void OnWindowDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                if (e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length > 0 && DataContext is MainViewModel vm)
+                {
+                    vm.HandleDroppedPaths(paths);
+                    e.Handled = true;
+                }
+            }
+        }
+
         private void OnSuffixGotFocus(object sender, RoutedEventArgs e)
         {
             if (DataContext is MainViewModel vm)

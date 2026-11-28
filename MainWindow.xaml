@@ -8,7 +8,15 @@
         MinWidth="940" MinHeight="580"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI"
-        Background="{StaticResource AppBgBrush}">
+        Background="{StaticResource AppBgBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AllowDrop="True"
+        PreviewDragOver="OnWindowDragOver"
+        Drop="OnWindowDrop">
 
     <Window.DataContext>
         <vm:MainViewModel/>
@@ -76,7 +84,7 @@
                             Padding="8,3"
                             Margin="10,0,0,0"
                             VerticalAlignment="Center">
-                        <TextBlock Text="{Binding AppVersion}"
+                        <TextBlock Text="{Binding FullBuildDisplay}"
                                    FontSize="10" FontWeight="Bold"
                                    Foreground="{StaticResource AccentCyanBrush}"/>
                     </Border>
@@ -147,13 +155,10 @@
                     <!-- Replication Engine Badge (Neumorphic Extruded Pill) -->
                     <Border Background="{StaticResource NeumorphicButtonBrush}"
                             BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
-                            BorderThickness="1.2"
+                            BorderThickness="1"
                             CornerRadius="14"
                             Padding="12,5"
                             VerticalAlignment="Center">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="315" Color="#020408" Opacity="0.6"/>
-                        </Border.Effect>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="⬡ " FontSize="10" Foreground="{StaticResource AccentCyanBrush}"/>
                             <TextBlock Text="Tekla Replication Engine"
@@ -589,12 +594,9 @@
                                 CornerRadius="30"
                                 Background="{StaticResource NeumorphicSunkenBrush}"
                                 BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
-                                BorderThickness="1.5"
+                                BorderThickness="1"
                                 HorizontalAlignment="Center"
                                 Margin="0,0,0,16">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="315" Color="#020408" Opacity="0.7"/>
-                            </Border.Effect>
                             <TextBlock Text="📋" FontSize="26"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"/>
@@ -650,9 +652,6 @@
                                             CornerRadius="10"
                                             Padding="10,4"
                                             VerticalAlignment="Center">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#00F0FF" Opacity="0.3"/>
-                                        </Border.Effect>
                                         <TextBlock Text="READY"
                                                    FontSize="10" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentCyanBrush}"/>
@@ -839,7 +838,7 @@
             <DockPanel LastChildFill="True">
                 <!-- Config Path & Build Version on Right -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AppVersion, StringFormat='Build {0}'}"
+                    <TextBlock Text="{Binding FullBuildDisplay}"
                                FontSize="10" FontWeight="SemiBold"
                                Foreground="{StaticResource PrimaryLightBrush}"
                                Margin="0,0,12,0"/>
@@ -878,12 +877,9 @@
                 MaxWidth="420"
                 Panel.ZIndex="999"
                 Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVisibility}}">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="22" ShadowDepth="6" Direction="315" Opacity="0.85" Color="#020409"/>
-            </Border.Effect>
             <Border Background="{StaticResource NeumorphicCardBrush}"
                     BorderBrush="{StaticResource AccentCyanBrush}"
-                    BorderThickness="1.5"
+                    BorderThickness="1"
                     CornerRadius="12"
                     Padding="16,14">
                 <Grid>

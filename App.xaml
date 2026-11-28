@@ -103,24 +103,46 @@
         </LinearGradientBrush>
 
         <!-- ═══════════════════════════════════════════════════════════════
+             GLOBAL CRISP TEXT & PIXEL GRID RENDERING (Fix Blurry Fonts)
+        ════════════════════════════════════════════════════════════════ -->
+        <Style TargetType="{x:Type Window}">
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <Style TargetType="{x:Type Control}">
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════════════════════════
              REUSABLE NEUMORPHIC CARD BORDER STYLES
         ════════════════════════════════════════════════════════════════ -->
         <Style x:Key="NeumorphicCardBorderStyle" TargetType="Border">
             <Setter Property="Background"      Value="{StaticResource NeumorphicCardBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicCardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius"    Value="14"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="5" Direction="315" Color="#020409" Opacity="0.8"/>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <Style x:Key="NeumorphicSunkenBorderStyle" TargetType="Border">
             <Setter Property="Background"      Value="{StaticResource NeumorphicSunkenBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicSunkenBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius"    Value="10"/>
         </Style>
 
@@ -207,34 +229,20 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="315" Color="#020409" Opacity="0.5"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentGradientHoverBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="#00F0FF" Opacity="0.55"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="#0284C7"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="315" Color="#020409" Opacity="0.7"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="bd" Property="Background" Value="#121D30"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="#1A2840"/>
                                 <Setter Property="Foreground" Value="#475569"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -247,7 +255,7 @@
             <Setter Property="Background"      Value="{StaticResource NeumorphicButtonBrush}"/>
             <Setter Property="Foreground"      Value="{StaticResource PrimaryLightBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicButtonBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding"         Value="12,6"/>
             <Setter Property="FontSize"        Value="11"/>
             <Setter Property="FontWeight"      Value="SemiBold"/>
@@ -261,9 +269,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="8" ShadowDepth="3" Direction="315" Color="#020408" Opacity="0.75"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -272,26 +277,15 @@
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource NeumorphicButtonHoverBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Color="#00F0FF" Opacity="0.35"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource NeumorphicButtonPressedBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource NeumorphicButtonPressedBorderBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="3" ShadowDepth="1" Direction="315" Color="#000000" Opacity="0.8"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground"  Value="#475569"/>
                                 <Setter Property="BorderBrush" Value="#111B2B"/>
                                 <Setter TargetName="bd" Property="Background" Value="#080E18"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -304,7 +298,7 @@
             <Setter Property="Background"      Value="{StaticResource DangerBgBrush}"/>
             <Setter Property="Foreground"      Value="{StaticResource DangerBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource DangerBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding"         Value="12,6"/>
             <Setter Property="FontSize"        Value="11"/>
             <Setter Property="FontWeight"      Value="SemiBold"/>
@@ -318,9 +312,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="8" ShadowDepth="3" Direction="315" Color="#020408" Opacity="0.7"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -328,21 +319,14 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="#38151D"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource DangerHoverBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Color="#EF4444" Opacity="0.35"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="#1A090D"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="#3B1015"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground"  Value="#475569"/>
                                 <Setter Property="BorderBrush" Value="#1A1F2E"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -355,7 +339,7 @@
             <Setter Property="Background"      Value="{StaticResource NeumorphicButtonBrush}"/>
             <Setter Property="Foreground"      Value="{StaticResource SecondaryTextBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicButtonBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding"         Value="14,6"/>
             <Setter Property="FontSize"        Value="11"/>
             <Setter Property="FontWeight"      Value="SemiBold"/>
@@ -369,9 +353,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="14"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="315" Color="#020408" Opacity="0.65"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -380,16 +361,10 @@
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource NeumorphicButtonHoverBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="#00F0FF" Opacity="0.3"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource NeumorphicButtonPressedBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource NeumorphicButtonPressedBorderBrush}"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -416,9 +391,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="14"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="315" Color="#1D4ED8" Opacity="0.4"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -457,11 +429,11 @@
             </Setter>
         </Style>
 
-        <!-- Execute Backup (Radiant Cyan Gradient CTA with Neumorphic Aura) -->
+        <!-- Execute Backup (Radiant Cyan Gradient CTA with Crisp Neumorphic Styling) -->
         <Style x:Key="CreateBackupButtonStyle" TargetType="Button">
             <Setter Property="Background"   Value="{StaticResource AccentGradientBrush}"/>
             <Setter Property="Foreground"   Value="#030B17"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush"  Value="#5EEAD4"/>
             <Setter Property="Padding"      Value="0,13"/>
             <Setter Property="FontSize"     Value="13"/>
@@ -476,34 +448,20 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="315" Color="#00F0FF" Opacity="0.4"/>
-                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentGradientHoverBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="315" Color="#00F0FF" Opacity="0.65"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="#0284C7"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Direction="315" Color="#00F0FF" Opacity="0.3"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="bd" Property="Background" Value="#121D30"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="#1A2840"/>
                                 <Setter Property="Foreground" Value="#475569"/>
-                                <Setter TargetName="bd" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -517,7 +475,7 @@
         <Style x:Key="ModeCardCheckBoxStyle" TargetType="CheckBox">
             <Setter Property="Background"      Value="{StaticResource NeumorphicButtonBrush}"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicButtonBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding"         Value="14,12"/>
             <Setter Property="Cursor"          Value="Hand"/>
             <Setter Property="Template">
@@ -529,9 +487,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10"
                                 Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="315" Color="#020408" Opacity="0.75"/>
-                            </Border.Effect>
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -549,15 +504,9 @@
                                     </Setter.Value>
                                 </Setter>
                                 <Setter TargetName="cardBorder" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}"/>
-                                <Setter TargetName="cardBorder" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Color="#00F0FF" Opacity="0.35"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="cardBorder" Property="Opacity" Value="0.45"/>
-                                <Setter TargetName="cardBorder" Property="Effect" Value="{x:Null}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -571,7 +520,7 @@
         <Style TargetType="TextBox">
             <Setter Property="Padding"         Value="10,8"/>
             <Setter Property="BorderBrush"     Value="{StaticResource NeumorphicSunkenBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize"        Value="12"/>
             <Setter Property="Foreground"      Value="{StaticResource PrimaryTextBrush}"/>
             <Setter Property="Background"      Value="{StaticResource NeumorphicSunkenBrush}"/>
@@ -595,11 +544,6 @@
                             </Trigger>
                             <Trigger Property="IsFocused" Value="True">
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#00F0FF" Opacity="0.35"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

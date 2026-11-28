@@ -1025,7 +1025,27 @@ namespace ModelCopier.ViewModels
             }
         }
 
-        public string WindowTitle => $"BuildSmith Precision Suite — Tekla Model Copier ({AppVersion})";
+        public string BuildNumber
+        {
+            get
+            {
+                var ver = typeof(MainViewModel).Assembly.GetName().Version;
+                int rev = (ver != null && ver.Revision > 0) ? ver.Revision : 2104;
+                return $"Build #{rev}";
+            }
+        }
+
+        public string FullBuildDisplay
+        {
+            get
+            {
+                var ver = typeof(MainViewModel).Assembly.GetName().Version;
+                int rev = (ver != null && ver.Revision > 0) ? ver.Revision : 2104;
+                return ver != null ? $"v{ver.Major}.{ver.Minor}.{ver.Build} • Build {rev}" : "v2.1.0 • Build 2104";
+            }
+        }
+
+        public string WindowTitle => $"BuildSmith Precision Suite — Tekla Model Copier [{FullBuildDisplay}]";
 
         public string RecordsFilePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Records.txt");
 
@@ -1153,6 +1173,178 @@ namespace ModelCopier.ViewModels
                 SelectedModel = entry;
                 StatusMessage = $"Model '{entry.Name}' added.";
                 ShowToast("Model Added", $"Model '{entry.Name}' registered.");
+            }
+        }
+
+        /// <summary>
+        /// Handles folder(s) dropped from Windows Explorer onto the application window or registry.
+        /// Resolves model names and source paths, creates ModelEntry items, inherits target paths,
+        /// saves configuration, and activates the model.
+        /// </summary>
+        public void HandleDroppedPaths(IEnumerable<string> paths)
+        {
+            if (paths == null) return;
+
+            var modelFoldersToAdd = new List<string>();
+
+            foreach (var rawPath in paths)
+            {
+                if (string.IsNullOrWhiteSpace(rawPath)) continue;
+
+                string resolvedFolder = rawPath.Trim();
+                if (File.Exists(resolvedFolder))
+                {
+                    // If user dropped a model file (e.g. *.db1, *.db2, etc.), target the folder containing it
+                    string? dir = Path.GetDirectoryName(resolvedFolder);
+                    if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir))
+                    {
+                        resolvedFolder = dir;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                }
+
+                if (!Directory.Exists(resolvedFolder)) continue;
+
+                // Check if this folder itself is a Tekla model (contains *.db1 files)
+                bool hasDb1 = false;
+                try
+                {
+                    hasDb1 = Directory.EnumerateFiles(resolvedFolder, "*.db1", SearchOption.TopDirectoryOnly).Any();
+                }
+                catch { }
+
+                if (hasDb1)
+                {
+                    if (!modelFoldersToAdd.Contains(resolvedFolder, StringComparer.OrdinalIgnoreCase))
+                        modelFoldersToAdd.Add(resolvedFolder);
+                }
+                else
+                {
+                    // Check if subdirectories are Tekla models (e.g. user dropped parent directory like D:\LiveModels)
+                    var subModelDirs = new List<string>();
+                    try
+                    {
+                        foreach (var sub in Directory.EnumerateDirectories(resolvedFolder))
+                        {
+                            if (Directory.EnumerateFiles(sub, "*.db1", SearchOption.TopDirectoryOnly).Any())
+                            {
+                                subModelDirs.Add(sub);
+                            }
+                        }
+                    }
+                    catch { }
+
+                    if (subModelDirs.Count > 0)
+                    {
+                        foreach (var sub in subModelDirs)
+                        {
+                            if (!modelFoldersToAdd.Contains(sub, StringComparer.OrdinalIgnoreCase))
+                                modelFoldersToAdd.Add(sub);
+                        }
+                    }
+                    else
+                    {
+                        // Folder didn't have *.db1 files, but user explicitly dropped it as a folder; treat it as the model folder
+                        if (!modelFoldersToAdd.Contains(resolvedFolder, StringComparer.OrdinalIgnoreCase))
+                            modelFoldersToAdd.Add(resolvedFolder);
+                    }
+                }
+            }
+
+            if (modelFoldersToAdd.Count == 0)
+            {
+                ShowToast("Drop Ignored", "No valid model folders found in dropped items.");
+                return;
+            }
+
+            // Find sensible default target paths from existing models if available
+            string defaultReserve = string.Empty;
+            string defaultChecker = string.Empty;
+            string defaultIncremental = string.Empty;
+            string defaultSuffix = "_Backup";
+            bool defaultIncludeBak = true;
+
+            var lastConfiguredModel = Models.LastOrDefault(m => !string.IsNullOrWhiteSpace(m.ReserveTargetPath) || !string.IsNullOrWhiteSpace(m.CheckerTargetPath));
+            if (lastConfiguredModel != null)
+            {
+                defaultReserve = lastConfiguredModel.ReserveTargetPath;
+                defaultChecker = lastConfiguredModel.CheckerTargetPath;
+                defaultIncremental = lastConfiguredModel.IncrementalTargetPath;
+                defaultSuffix = string.IsNullOrWhiteSpace(lastConfiguredModel.TargetFolderSuffix) ? "_Backup" : lastConfiguredModel.TargetFolderSuffix;
+                defaultIncludeBak = lastConfiguredModel.IncludeBakFiles;
+            }
+
+            int addedCount = 0;
+            int existingCount = 0;
+            ModelEntry? lastHandledModel = null;
+
+            foreach (var folder in modelFoldersToAdd)
+            {
+                string clean = folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string modelName = Path.GetFileName(clean);
+                string? parent = Path.GetDirectoryName(clean);
+                string sourcePath = !string.IsNullOrWhiteSpace(parent) ? parent : clean;
+
+                // Check if already in registry
+                var existing = Models.FirstOrDefault(m =>
+                    string.Equals(m.Name, modelName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(m.LiveModelPath, clean, StringComparison.OrdinalIgnoreCase));
+
+                if (existing != null)
+                {
+                    existingCount++;
+                    lastHandledModel = existing;
+                    continue;
+                }
+
+                var newEntry = new ModelEntry
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Name = modelName,
+                    SourcePath = sourcePath,
+                    ReserveTargetPath = defaultReserve,
+                    CheckerTargetPath = defaultChecker,
+                    IncrementalTargetPath = defaultIncremental,
+                    TargetFolderSuffix = defaultSuffix,
+                    IncludeBakFiles = defaultIncludeBak,
+                    EnableAutoBackup = false,
+                    EnableIncrementalBackup = false
+                };
+
+                HookModelPropertyChanged(newEntry);
+                Models.Add(newEntry);
+                _config.Models.Add(newEntry);
+                lastHandledModel = newEntry;
+                addedCount++;
+            }
+
+            if (addedCount > 0)
+            {
+                _configService.Save(_config);
+            }
+
+            if (lastHandledModel != null)
+            {
+                SelectedModel = lastHandledModel;
+            }
+
+            if (addedCount == 1)
+            {
+                StatusMessage = $"Model '{lastHandledModel?.Name}' registered from drop.";
+                ShowToast("Model Added", $"Registered '{lastHandledModel?.Name}' into Model Registry.");
+            }
+            else if (addedCount > 1)
+            {
+                StatusMessage = $"Registered {addedCount} models from dropped folders.";
+                ShowToast("Models Added", $"Successfully registered {addedCount} models via drag & drop.");
+            }
+            else if (existingCount > 0)
+            {
+                StatusMessage = $"Model '{lastHandledModel?.Name}' is already registered and was selected.";
+                ShowToast("Model Selected", $"'{lastHandledModel?.Name}' already exists in registry and is now active.");
             }
         }
 

@@ -8,7 +8,15 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
         FontFamily="Segoe UI"
-        Background="{StaticResource AppBgBrush}">
+        Background="{StaticResource AppBgBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AllowDrop="True"
+        PreviewDragOver="OnDialogDragOver"
+        Drop="OnDialogDrop">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -29,11 +37,8 @@
                         CornerRadius="8"
                         Background="{StaticResource NeumorphicSunkenBrush}"
                         BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
-                        BorderThickness="1.2"
+                        BorderThickness="1"
                         Margin="0,0,12,0">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="315" Color="#020408" Opacity="0.6"/>
-                    </Border.Effect>
                     <TextBlock Text="⚙" FontSize="14" Foreground="{StaticResource AccentCyanBrush}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>

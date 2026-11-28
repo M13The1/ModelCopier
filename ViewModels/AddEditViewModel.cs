@@ -262,6 +262,34 @@ namespace ModelCopier.ViewModels
         }
 
         /// <summary>
+        /// Populates model name and source path from a dropped folder or model database file.
+        /// </summary>
+        public void HandleDroppedPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return;
+
+            string targetDir = path.Trim();
+            if (System.IO.File.Exists(targetDir))
+            {
+                string? dir = System.IO.Path.GetDirectoryName(targetDir);
+                if (!string.IsNullOrWhiteSpace(dir))
+                {
+                    targetDir = dir;
+                }
+            }
+
+            if (System.IO.Directory.Exists(targetDir))
+            {
+                string clean = targetDir.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+                string modelName = System.IO.Path.GetFileName(clean);
+                string? parent = System.IO.Path.GetDirectoryName(clean);
+
+                Name = modelName;
+                SourcePath = !string.IsNullOrWhiteSpace(parent) ? parent : clean;
+            }
+        }
+
+        /// <summary>
         /// Returns a new <see cref="ModelEntry"/> from the current field values.
         /// Pass <paramref name="existingId"/> to preserve the ID when editing.
         /// </summary>

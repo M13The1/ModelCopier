@@ -21,5 +21,8 @@ namespace ModelCopier.Models
 
         /// <summary>Whether to play a sound chime on backup completion.</summary>
         public bool PlaySoundOnCompletion { get; set; } = true;
+
+        /// <summary>Current active visual theme (e.g. 'Dark Precision', 'Day Precision', 'Cyberpunk Neon').</summary>
+        public string CurrentTheme { get; set; } = "Dark Precision";
     }
 }

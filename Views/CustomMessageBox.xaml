@@ -11,7 +11,7 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         FontFamily="Segoe UI"
-        Background="{StaticResource AppBgBrush}"
+        Background="{DynamicResource AppBgBrush}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
@@ -27,8 +27,8 @@
 
         <!-- ── Header Banner ────────────────────────────────────────── -->
         <Border Grid.Row="0"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="22,16">
             <DockPanel LastChildFill="True">
@@ -37,8 +37,8 @@
                         DockPanel.Dock="Left"
                         Width="40" Height="40"
                         CornerRadius="10"
-                        Background="{StaticResource NeumorphicSunkenBrush}"
-                        BorderBrush="{StaticResource AccentCyanBrush}"
+                        Background="{DynamicResource NeumorphicSunkenBrush}"
+                        BorderBrush="{DynamicResource AccentCyanBrush}"
                         BorderThickness="1"
                         Margin="0,0,14,0"
                         VerticalAlignment="Center">
@@ -46,7 +46,7 @@
                                Text="✓"
                                FontSize="18"
                                FontWeight="Bold"
-                               Foreground="{StaticResource AccentCyanBrush}"
+                               Foreground="{DynamicResource AccentCyanBrush}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
                 </Border>
@@ -57,21 +57,21 @@
                                Text="Notification"
                                FontSize="16"
                                FontWeight="Bold"
-                               Foreground="{StaticResource AccentCyanBrush}"
+                               Foreground="{DynamicResource AccentCyanBrush}"
                                Margin="0,0,0,2"/>
                     <TextBlock x:Name="CategoryText"
                                Text="TEKLA MODEL REPLICATION ENGINE"
                                FontSize="9"
                                FontWeight="Bold"
-                               Foreground="{StaticResource SecondaryTextBrush}"/>
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <!-- ── Message Content ──────────────────────────────────────── -->
         <Border Grid.Row="1" Padding="22,18">
-            <Border Background="{StaticResource NeumorphicSunkenBrush}"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+            <Border Background="{DynamicResource NeumorphicSunkenBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10"
                     Padding="18,14">
@@ -80,7 +80,7 @@
                                Text="Message details"
                                FontSize="12"
                                LineHeight="20"
-                               Foreground="{StaticResource PrimaryTextBrush}"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                TextWrapping="Wrap"/>
                 </ScrollViewer>
             </Border>
@@ -88,8 +88,8 @@
 
         <!-- ── Action Buttons Footer ────────────────────────────────── -->
         <Border Grid.Row="2"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="22,12">
             <StackPanel x:Name="ButtonsPanel"
@@ -97,7 +97,7 @@
                         HorizontalAlignment="Right">
                 <Button x:Name="CancelButton"
                         Content="Cancel"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Width="90"
                         Margin="0,0,10,0"
                         IsCancel="True"
@@ -105,21 +105,21 @@
                         Visibility="Collapsed"/>
                 <Button x:Name="NoButton"
                         Content="No"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Width="90"
                         Margin="0,0,10,0"
                         Click="OnNoClick"
                         Visibility="Collapsed"/>
                 <Button x:Name="YesButton"
                         Content="Yes"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                        Style="{DynamicResource PrimaryButtonStyle}"
                         Width="95"
                         IsDefault="True"
                         Click="OnYesClick"
                         Visibility="Collapsed"/>
                 <Button x:Name="OkButton"
                         Content="OK"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                        Style="{DynamicResource PrimaryButtonStyle}"
                         Width="100"
                         IsDefault="True"
                         IsCancel="True"

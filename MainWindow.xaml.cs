@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using ModelCopier.ViewModels;
 using ModelCopier.Views;
+using ModelCopier.Services;
 
 namespace ModelCopier
 {
@@ -29,7 +30,7 @@ namespace ModelCopier
                 var handle = new WindowInteropHelper(this).Handle;
                 if (handle != IntPtr.Zero)
                 {
-                    int darkMode = 1;
+                    int darkMode = ThemeService.CurrentTheme != "Day Precision" ? 1 : 0;
                     if (DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int)) != 0)
                     {
                         DwmSetWindowAttribute(handle, 19, ref darkMode, sizeof(int));

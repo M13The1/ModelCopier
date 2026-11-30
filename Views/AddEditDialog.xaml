@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
         FontFamily="Segoe UI"
-        Background="{StaticResource AppBgBrush}"
+        Background="{DynamicResource AppBgBrush}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
@@ -28,23 +28,23 @@
 
         <!-- ── Title bar ──────────────────────────────────────────────── -->
         <Border Grid.Row="0"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="22,14">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Width="30" Height="30"
                         CornerRadius="8"
-                        Background="{StaticResource NeumorphicSunkenBrush}"
-                        BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
+                        Background="{DynamicResource NeumorphicSunkenBrush}"
+                        BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
                         BorderThickness="1"
                         Margin="0,0,12,0">
-                    <TextBlock Text="⚙" FontSize="14" Foreground="{StaticResource AccentCyanBrush}"
+                    <TextBlock Text="⚙" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="{Binding WindowTitle}"
                            FontSize="15" FontWeight="Bold"
-                           Foreground="{StaticResource AccentCyanBrush}"
+                           Foreground="{DynamicResource AccentCyanBrush}"
                            VerticalAlignment="Center"/>
             </StackPanel>
         </Border>
@@ -77,8 +77,8 @@
 
                 <!-- Model Name -->
                 <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Model Name" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(required)"  FontSize="9" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Model Name" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(required)"  FontSize="9" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
                          Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
@@ -86,28 +86,28 @@
 
                 <!-- Source Folder -->
                 <StackPanel Grid.Row="2" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Source Repository" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(parent root)"    FontSize="9" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Source Repository" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(parent root)"    FontSize="9" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,8,0">
                     <TextBox Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Parent repository where the model folder resides (e.g. D:\LiveModels). The application only copies the model subfolder."/>
                     <TextBlock Text="{Binding LiveModelPathPreview, StringFormat='Model Folder: {0}'}"
-                               FontSize="10" Foreground="{StaticResource AccentCyanBrush}"
+                               FontSize="10" Foreground="{DynamicResource AccentCyanBrush}"
                                TextTrimming="CharacterEllipsis"
                                Margin="2,3,0,0"/>
                 </StackPanel>
                 <Button Grid.Row="2" Grid.Column="2" Content="Browse…"
                         Command="{Binding BrowseSourceCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Padding="14,6"
                         VerticalAlignment="Top"
                         Height="32"/>
 
                 <!-- Reserve Target -->
                 <StackPanel Grid.Row="4" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Reserve Target" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(Type 1 Archive)" FontSize="9" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Reserve Target" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(Type 1 Archive)" FontSize="9" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <TextBox Grid.Row="4" Grid.Column="1"
                          Text="{Binding ReserveTargetPath, UpdateSourceTrigger=PropertyChanged}"
@@ -115,14 +115,14 @@
                          Margin="0,0,8,0"/>
                 <Button Grid.Row="4" Grid.Column="2" Content="Browse…"
                         Command="{Binding BrowseReserveCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Padding="14,6"
                         VerticalAlignment="Stretch"/>
 
                 <!-- Checker Target -->
                 <StackPanel Grid.Row="6" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Checker Target" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(Type 2 Verification)" FontSize="9" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Checker Target" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(Type 2 Verification)" FontSize="9" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <TextBox Grid.Row="6" Grid.Column="1"
                          Text="{Binding CheckerTargetPath, UpdateSourceTrigger=PropertyChanged}"
@@ -130,14 +130,14 @@
                          Margin="0,0,8,0"/>
                 <Button Grid.Row="6" Grid.Column="2" Content="Browse…"
                         Command="{Binding BrowseCheckerCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Padding="14,6"
                         VerticalAlignment="Stretch"/>
 
                 <!-- Incremental Target -->
                 <StackPanel Grid.Row="8" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Incremental Target" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(Type 3 Live Sync)" FontSize="9" Foreground="{StaticResource AccentCyanBrush}"/>
+                    <TextBlock Text="Incremental Target" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(Type 3 Live Sync)" FontSize="9" Foreground="{DynamicResource AccentCyanBrush}"/>
                 </StackPanel>
                 <TextBox Grid.Row="8" Grid.Column="1"
                          Text="{Binding IncrementalTargetPath, UpdateSourceTrigger=PropertyChanged}"
@@ -145,14 +145,14 @@
                          Margin="0,0,8,0"/>
                 <Button Grid.Row="8" Grid.Column="2" Content="Browse…"
                         Command="{Binding BrowseIncrementalCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Padding="14,6"
                         VerticalAlignment="Stretch"/>
 
                 <!-- Target Folder Suffix -->
                 <StackPanel Grid.Row="10" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Folder Suffix" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
-                    <TextBlock Text="(appended to model)" FontSize="9" Foreground="{StaticResource MutedTextBrush}"/>
+                    <TextBlock Text="Folder Suffix" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="(appended to model)" FontSize="9" Foreground="{DynamicResource MutedTextBrush}"/>
                 </StackPanel>
                 <TextBox Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2"
                          Text="{Binding TargetFolderSuffix, UpdateSourceTrigger=PropertyChanged}"
@@ -160,7 +160,7 @@
 
                 <!-- File Options: Include *.bak -->
                 <StackPanel Grid.Row="12" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="File Options" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="File Options" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
                 </StackPanel>
                 <CheckBox Grid.Row="12" Grid.Column="1" Grid.ColumnSpan="2"
                           IsChecked="{Binding IncludeBakFiles, Mode=TwoWay}"
@@ -169,7 +169,7 @@
 
                 <!-- Automation Selection -->
                 <StackPanel Grid.Row="14" Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="Automation" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
+                    <TextBlock Text="Automation" Style="{DynamicResource FieldLabelStyle}" Margin="0"/>
                 </StackPanel>
                 <StackPanel Grid.Row="14" Grid.Column="1" Grid.ColumnSpan="2">
                     <CheckBox IsChecked="{Binding EnableAutoBackup, Mode=TwoWay}"
@@ -185,34 +185,34 @@
 
         <!-- ── Validation error ───────────────────────────────────────── -->
         <Border Grid.Row="2"
-                Background="{StaticResource DangerBgBrush}"
-                BorderBrush="{StaticResource DangerBorderBrush}"
+                Background="{DynamicResource DangerBgBrush}"
+                BorderBrush="{DynamicResource DangerBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="6"
                 Margin="22,0,22,8"
                 Padding="12,8"
                 Visibility="{Binding IsValidationErrorVisible, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="{Binding ValidationError}"
-                       Foreground="{StaticResource DangerBrush}"
+                       Foreground="{DynamicResource DangerBrush}"
                        FontSize="11"
                        TextWrapping="Wrap"/>
         </Border>
 
         <!-- ── Dialog buttons ─────────────────────────────────────────── -->
         <Border Grid.Row="3"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="22,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel"
                         Click="OnCancel"
-                        Style="{StaticResource SecondaryButtonStyle}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
                         Width="90"
                         Margin="0,0,10,0"/>
                 <Button Content="OK"
                         Click="OnOk"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                        Style="{DynamicResource PrimaryButtonStyle}"
                         Width="90"
                         IsDefault="True"/>
             </StackPanel>

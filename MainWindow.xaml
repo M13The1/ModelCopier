@@ -8,7 +8,7 @@
         MinWidth="940" MinHeight="580"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI"
-        Background="{StaticResource AppBgBrush}"
+        Background="{DynamicResource AppBgBrush}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
@@ -28,15 +28,15 @@
             <RowDefinition Height="Auto"/> <!-- 1: Sub-Header Hero Banner   -->
             <RowDefinition Height="*"/>    <!-- 2: Main Workspace Grid       -->
             <RowDefinition Height="Auto"/> <!-- 3: Progress Bar              -->
-            <RowDefinition Height="28"/>   <!-- 4: Bottom Status Bar         -->
+            <RowDefinition Height="Auto"/> <!-- 4: Expanded Quotes & Status Footer -->
         </Grid.RowDefinitions>
 
         <!-- ═══════════════════════════════════════════════════════════════
              ROW 0: TOP BRAND NAVIGATION BAR (BuildSmith Precision Suite)
         ════════════════════════════════════════════════════════════════ -->
         <Border Grid.Row="0"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="18,0">
             <Grid>
@@ -50,8 +50,8 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="36" Height="36"
                             CornerRadius="10"
-                            Background="{StaticResource NeumorphicSunkenBrush}"
-                            BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
+                            Background="{DynamicResource NeumorphicSunkenBrush}"
+                            BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
                             BorderThickness="1.2"
                             Margin="0,0,12,0">
                         <Border.Effect>
@@ -70,23 +70,23 @@
 
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="BuildSmith"
-                                   FontSize="18" FontWeight="ExtraBold"
-                                   Foreground="{StaticResource AccentTealBrush}"/>
+                                    FontSize="18" FontWeight="ExtraBold"
+                                    Foreground="{DynamicResource AccentTealBrush}"/>
                         <TextBlock Text="PRECISION SUITE"
-                                   FontSize="9" FontWeight="Bold"
-                                   Foreground="{StaticResource PrimaryLightBrush}"
-                                   Margin="0,-1,0,0"/>
+                                    FontSize="9" FontWeight="Bold"
+                                    Foreground="{DynamicResource PrimaryLightBrush}"
+                                    Margin="0,-1,0,0"/>
                     </StackPanel>
 
                     <!-- Build Version Badge (Neumorphic Sunken Capsule) -->
-                    <Border Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                    <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                             CornerRadius="8"
                             Padding="8,3"
                             Margin="10,0,0,0"
                             VerticalAlignment="Center">
                         <TextBlock Text="{Binding FullBuildDisplay}"
                                    FontSize="10" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentCyanBrush}"/>
+                                   Foreground="{DynamicResource AccentCyanBrush}"/>
                     </Border>
                 </StackPanel>
 
@@ -96,34 +96,34 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                     <Button Content="🎮  Models"
-                            Style="{StaticResource InactiveNavPillStyle}"
+                            Style="{DynamicResource InactiveNavPillStyle}"
                             Margin="0,0,4,0"/>
                     <Button Content="⚡  Replication"
-                            Style="{StaticResource ActiveNavPillStyle}"
+                            Style="{DynamicResource ActiveNavPillStyle}"
                             Margin="0,0,4,0"/>
                     <Button Content="📁  Backups"
                             Command="{Binding InquireBackupsCommand}"
-                            Style="{StaticResource InactiveNavPillStyle}"
+                            Style="{DynamicResource InactiveNavPillStyle}"
                             Margin="0,0,4,0"/>
                     <Button Content="📊  Integrity"
                             Command="{Binding InquireBackupsCommand}"
-                            Style="{StaticResource InactiveNavPillStyle}"
+                            Style="{DynamicResource InactiveNavPillStyle}"
                             Margin="0,0,4,0"/>
                     <Button Content="📜  Records"
                             Command="{Binding OpenRecordsFileCommand}"
-                            Style="{StaticResource InactiveNavPillStyle}"
+                            Style="{DynamicResource InactiveNavPillStyle}"
                             Margin="0,0,4,0"/>
                     <Button Content="⚙  Config"
                             Command="{Binding OpenConfigFileCommand}"
-                            Style="{StaticResource InactiveNavPillStyle}"/>
+                            Style="{DynamicResource InactiveNavPillStyle}"/>
                 </StackPanel>
 
-                <!-- Rightmost Tools: Shared Network Config & Engine Badge -->
+                <!-- Rightmost Tools: Shared Network Config, Theme Selector & Engine Badge -->
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
                     <!-- Network Config Selector / Status (Neumorphic Sunken Capsule) -->
-                    <Border Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                    <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                             CornerRadius="10"
                             Padding="8,4"
                             Margin="0,0,10,0"
@@ -132,18 +132,18 @@
                             <TextBlock Text="🌐 " FontSize="11" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding ConfigLocationBadge}"
                                        FontSize="10" FontWeight="Bold"
-                                       Foreground="{StaticResource PrimaryLightBrush}"
+                                       Foreground="{DynamicResource PrimaryLightBrush}"
                                        VerticalAlignment="Center"
                                        Margin="0,0,8,0"/>
                             <Button Content="Switch…"
                                     Command="{Binding SelectSharedConfigCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Style="{DynamicResource SecondaryButtonStyle}"
                                     Padding="7,2"
                                     FontSize="10"
                                     ToolTip="Select shared models.json on an office network drive"/>
                             <Button Content="Reset"
                                     Command="{Binding ResetLocalConfigCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Style="{DynamicResource SecondaryButtonStyle}"
                                     Padding="7,2"
                                     FontSize="10"
                                     Margin="4,0,0,0"
@@ -152,18 +152,35 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Visual Theme Selector (Day Mode, Dark Precision, Cyberpunk, Nordic, Emerald) -->
+                    <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
+                            CornerRadius="10"
+                            Padding="8,3"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="🎨 " FontSize="11" VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding AvailableThemes}"
+                                      SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                                      Width="125" FontSize="11" FontWeight="SemiBold"
+                                      Background="Transparent" BorderThickness="0"
+                                      VerticalAlignment="Center"
+                                      ToolTip="Switch Theme (Day Precision, Dark Precision, Cyberpunk, Nordic, Emerald)"/>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Replication Engine Badge (Neumorphic Extruded Pill) -->
-                    <Border Background="{StaticResource NeumorphicButtonBrush}"
-                            BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
+                    <Border Background="{DynamicResource NeumorphicButtonBrush}"
+                            BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="14"
                             Padding="12,5"
                             VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⬡ " FontSize="10" Foreground="{StaticResource AccentCyanBrush}"/>
+                            <TextBlock Text="⬡ " FontSize="10" Foreground="{DynamicResource AccentCyanBrush}"/>
                             <TextBlock Text="Tekla Replication Engine"
                                        FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{StaticResource PrimaryLightBrush}"/>
+                                       Foreground="{DynamicResource PrimaryLightBrush}"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -174,8 +191,8 @@
              ROW 1: SUB-HEADER HERO BANNER
         ════════════════════════════════════════════════════════════════ -->
         <Border Grid.Row="1"
-                Background="{StaticResource AppBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource AppBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="22,12,22,12">
             <StackPanel>
@@ -190,8 +207,8 @@
                     <Border Grid.Column="0"
                             Width="32" Height="32"
                             CornerRadius="16"
-                            Background="{StaticResource NeumorphicButtonBrush}"
-                            BorderBrush="{StaticResource AccentCyanBrush}"
+                            Background="{DynamicResource NeumorphicButtonBrush}"
+                            BorderBrush="{DynamicResource AccentCyanBrush}"
                             BorderThickness="1.8"
                             Margin="0,2,12,0"
                             VerticalAlignment="Top">
@@ -199,7 +216,7 @@
                             <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="#00F0FF" Opacity="0.4"/>
                         </Border.Effect>
                         <Ellipse Width="10" Height="10"
-                                 Fill="{StaticResource AccentCyanBrush}"
+                                 Fill="{DynamicResource AccentCyanBrush}"
                                  HorizontalAlignment="Center"
                                  VerticalAlignment="Center"/>
                     </Border>
@@ -207,15 +224,15 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Tekla Model Replication &amp; Dual-Backup Manager"
                                    FontSize="22" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentCyanBrush}"
+                                   Foreground="{DynamicResource AccentCyanBrush}"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="High-precision dual-target replication for Tekla Structures models. Automated incremental sync with directory integrity validation."
                                    FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    Margin="0,4,0,1"/>
                         <TextBlock Text="Seamless Reserve (Type 1) safety mirroring and Checker (Type 2) verification sync."
                                    FontSize="11"
-                                   Foreground="{StaticResource MutedTextBrush}"/>
+                                   Foreground="{DynamicResource MutedTextBrush}"/>
                     </StackPanel>
                 </Grid>
 
@@ -230,21 +247,21 @@
 
                     <Button Content="Dual Sync (Reserve &amp; Checker)"
                             Command="{Binding SelectDualBackupCommand}"
-                            Style="{StaticResource PillPresetButtonStyle}"
+                            Style="{DynamicResource PillPresetButtonStyle}"
                             Margin="0,0,8,0"/>
 
                     <Button Content="Reserve Only (Type 1)"
                             Command="{Binding SelectReserveOnlyCommand}"
-                            Style="{StaticResource PillPresetButtonStyle}"
+                            Style="{DynamicResource PillPresetButtonStyle}"
                             Margin="0,0,8,0"/>
 
                     <Button Content="Checker Only (Type 2)"
                             Command="{Binding SelectCheckerOnlyCommand}"
-                            Style="{StaticResource PillPresetButtonStyle}"/>
+                            Style="{DynamicResource PillPresetButtonStyle}"/>
                 </StackPanel>
 
                 <!-- ── COMMON AUTOMATION SERVICES BAR (NEUMORPHIC CARD) ── -->
-                <Border Style="{StaticResource NeumorphicCardBorderStyle}"
+                <Border Style="{DynamicResource NeumorphicCardBorderStyle}"
                         CornerRadius="12"
                         Padding="16,10"
                         Margin="0,12,0,0">
@@ -252,16 +269,16 @@
                         <!-- Row 1: Auto-Scheduled Backup -->
                         <DockPanel LastChildFill="False">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="⏱" FontSize="14" Foreground="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="⏱" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <CheckBox Content="Enable Auto-Scheduled Backup"
                                           IsChecked="{Binding IsAutoBackupEnabled, Mode=TwoWay}"
                                           FontSize="11" FontWeight="SemiBold"
-                                          Foreground="{StaticResource PrimaryLightBrush}"
+                                          Foreground="{DynamicResource PrimaryLightBrush}"
                                           VerticalAlignment="Center"
                                           Margin="0,0,16,0"
                                           ToolTip="Automatically triggers full backup at set intervals for all models with [Auto] ticked in registry"/>
 
-                                <TextBlock Text="Interval:" FontSize="10" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <ComboBox ItemsSource="{Binding AvailableIntervals}"
                                           SelectedItem="{Binding AutoBackupIntervalMinutes, Mode=TwoWay}"
                                           ItemStringFormat="{}{0} min"
@@ -270,20 +287,20 @@
                                           VerticalAlignment="Center"
                                           Margin="0,0,12,0"/>
 
-                                <Border Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                                         CornerRadius="12"
                                         Padding="10,3"
                                         VerticalAlignment="Center"
                                         Margin="0,0,14,0">
                                     <TextBlock Text="{Binding NextAutoBackupText}"
                                                FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentCyanBrush}"/>
+                                               Foreground="{DynamicResource AccentCyanBrush}"/>
                                 </Border>
 
                                 <CheckBox Content="Sound chime on finish"
                                           IsChecked="{Binding PlaySoundOnCompletion, Mode=TwoWay}"
                                           FontSize="10"
-                                          Foreground="{StaticResource SecondaryTextBrush}"
+                                          Foreground="{DynamicResource SecondaryTextBrush}"
                                           VerticalAlignment="Center"
                                           ToolTip="Sound notification chime when scheduled backup completes"/>
                             </StackPanel>
@@ -291,26 +308,26 @@
                             <TextBlock DockPanel.Dock="Right"
                                        Text="Only models with [Auto] ticked in registry will be executed"
                                        FontSize="10"
-                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
 
                         <!-- Subtle Row Divider -->
-                        <Separator Margin="0,8" Background="{StaticResource BorderColorBrush}" Opacity="0.4"/>
+                        <Separator Margin="0,8" Background="{DynamicResource BorderColorBrush}" Opacity="0.4"/>
 
                         <!-- Row 2: Live Incremental Backup -->
                         <DockPanel LastChildFill="False">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="⚡" FontSize="14" Foreground="{StaticResource AccentTealBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="⚡" FontSize="14" Foreground="{DynamicResource AccentTealBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <CheckBox Content="Enable Live Incremental Backup"
                                           IsChecked="{Binding IsIncrementalSyncEnabled, Mode=TwoWay}"
                                           FontSize="11" FontWeight="SemiBold"
-                                          Foreground="{StaticResource PrimaryLightBrush}"
+                                          Foreground="{DynamicResource PrimaryLightBrush}"
                                           VerticalAlignment="Center"
                                           Margin="0,0,16,0"
                                           ToolTip="Automatically synchronizes modified files at set intervals during this session for models with [Incr] ticked in registry"/>
 
-                                <TextBlock Text="Interval:" FontSize="10" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <ComboBox ItemsSource="{Binding AvailableIncrementalIntervals}"
                                           SelectedItem="{Binding IncrementalIntervalMinutes, Mode=TwoWay}"
                                           ItemStringFormat="{}{0} min"
@@ -319,19 +336,19 @@
                                           VerticalAlignment="Center"
                                           Margin="0,0,12,0"/>
 
-                                <Border Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                                         CornerRadius="12"
                                         Padding="10,3"
                                         VerticalAlignment="Center"
                                         Margin="0,0,12,0">
                                     <TextBlock Text="{Binding NextIncrementalSyncText}"
                                                FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentTealBrush}"/>
+                                               Foreground="{DynamicResource AccentTealBrush}"/>
                                 </Border>
 
                                 <Button Content="⚡ Sync Now"
                                         Command="{Binding SyncIncrementalNowCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Style="{DynamicResource SecondaryButtonStyle}"
                                         Padding="10,4"
                                         FontSize="10"
                                         ToolTip="Immediately synchronize modified files for all [Incr] models"
@@ -341,7 +358,7 @@
                             <TextBlock DockPanel.Dock="Right"
                                        Text="Only models with [Incr] ticked in registry will be executed"
                                        FontSize="10"
-                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
                                        VerticalAlignment="Center"/>
                         </DockPanel>
                     </StackPanel>
@@ -363,7 +380,7 @@
                  LEFT COLUMN: Models Registry Card (Neumorphic Card)
             ──────────────────────────────────────────────────────────── -->
             <Border Grid.Column="0"
-                    Style="{StaticResource NeumorphicCardBorderStyle}"
+                    Style="{DynamicResource NeumorphicCardBorderStyle}"
                     CornerRadius="14"
                     Margin="16,12,6,12">
                 <Grid>
@@ -375,7 +392,7 @@
                     <!-- Card Toolbar with Search Filter -->
                     <Border Grid.Row="0"
                             Background="Transparent"
-                            BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="0,0,0,1"
                             Padding="14,12">
                         <Grid>
@@ -389,32 +406,32 @@
                                 <TextBlock DockPanel.Dock="Left"
                                            Text="TEKLA MODEL REGISTRY"
                                            FontSize="11" FontWeight="Bold"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
                                            VerticalAlignment="Center"
                                            Margin="2,0,16,0"/>
 
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Content="＋  Add Model"
                                             Command="{Binding AddCommand}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
                                             IsEnabled="{Binding IsNotBusy}"
                                             ToolTip="Add a new Tekla model configuration"
                                             Margin="0,0,6,0"/>
                                     <Button Content="✎  Edit"
                                             Command="{Binding EditCommand}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
                                             ToolTip="Edit selected model paths"
                                             Margin="0,0,6,0"/>
                                     <Button Content="✕  Remove"
                                             Command="{Binding DeleteCommand}"
-                                            Style="{StaticResource DangerButtonStyle}"
+                                            Style="{DynamicResource DangerButtonStyle}"
                                             ToolTip="Remove selected model from registry (no files deleted)"/>
                                 </StackPanel>
                             </DockPanel>
 
                             <!-- Bottom row: Search / Quick Filter Bar (Neumorphic Sunken Well) -->
                             <Border Grid.Row="1"
-                                    Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                                    Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                                     CornerRadius="8"
                                     Padding="10,4">
                                 <Grid>
@@ -427,7 +444,7 @@
                                     <TextBlock Grid.Column="0"
                                                Text="🔍"
                                                FontSize="11"
-                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Foreground="{DynamicResource MutedTextBrush}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,6,0"/>
 
@@ -436,8 +453,8 @@
                                              FontSize="11"
                                              BorderThickness="0"
                                              Background="Transparent"
-                                             Foreground="{StaticResource PrimaryTextBrush}"
-                                             CaretBrush="{StaticResource AccentCyanBrush}"
+                                             Foreground="{DynamicResource PrimaryTextBrush}"
+                                             CaretBrush="{DynamicResource AccentCyanBrush}"
                                              VerticalContentAlignment="Center"
                                              ToolTip="Filter models in real-time by name, source directory, or target"/>
 
@@ -445,7 +462,7 @@
                                     <TextBlock Grid.Column="1"
                                                Text="Search models by name or path…"
                                                FontSize="11"
-                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Foreground="{DynamicResource MutedTextBrush}"
                                                IsHitTestVisible="False"
                                                VerticalAlignment="Center"
                                                Margin="2,0,0,0"
@@ -455,7 +472,7 @@
                                     <Button Grid.Column="2"
                                             Content="✕"
                                             Command="{Binding ClearSearchCommand}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
                                             Padding="6,2"
                                             FontSize="9"
                                             Visibility="{Binding HasSearchText, Converter={StaticResource BoolToVisibility}}"
@@ -469,8 +486,8 @@
                     <DataGrid Grid.Row="1"
                               ItemsSource="{Binding ModelsView}"
                               SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
-                              RowStyle="{StaticResource DataGridRowStyle}"
-                              CellStyle="{StaticResource DataGridCellStyle}"
+                              RowStyle="{DynamicResource DataGridRowStyle}"
+                              CellStyle="{DynamicResource DataGridCellStyle}"
                               BorderThickness="0">
                         <DataGrid.Columns>
                             <!-- Auto-Backup Inclusion Checkbox Column -->
@@ -511,7 +528,7 @@
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Padding"    Value="12,9"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -523,7 +540,7 @@
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Padding"         Value="12,9"/>
-                                        <Setter Property="Foreground"      Value="{StaticResource SecondaryTextBrush}"/>
+                                        <Setter Property="Foreground"      Value="{DynamicResource SecondaryTextBrush}"/>
                                         <Setter Property="TextTrimming"    Value="CharacterEllipsis"/>
                                         <Setter Property="ToolTip"         Value="{Binding LiveModelPath}"/>
                                     </Style>
@@ -536,7 +553,7 @@
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Padding"    Value="12,9"/>
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryLightBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryLightBrush}"/>
                                         <Setter Property="FontSize"   Value="11"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
@@ -548,7 +565,7 @@
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Padding"    Value="12,9"/>
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryLightBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryLightBrush}"/>
                                         <Setter Property="FontSize"   Value="11"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
@@ -560,7 +577,7 @@
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Padding"    Value="12,9"/>
-                                        <Setter Property="Foreground" Value="{StaticResource AccentTealBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentTealBrush}"/>
                                         <Setter Property="FontSize"   Value="11"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
@@ -581,7 +598,7 @@
                  RIGHT COLUMN: Specifications & Mode Card Controls (Neumorphic Card)
             ──────────────────────────────────────────────────────────── -->
             <Border Grid.Column="2"
-                    Style="{StaticResource NeumorphicCardBorderStyle}"
+                    Style="{DynamicResource NeumorphicCardBorderStyle}"
                     CornerRadius="14"
                     Margin="6,12,16,12">
                 <Grid>
@@ -592,8 +609,8 @@
                                              Converter={StaticResource NullToVisibilityInverse}}">
                         <Border Width="60" Height="60"
                                 CornerRadius="30"
-                                Background="{StaticResource NeumorphicSunkenBrush}"
-                                BorderBrush="{StaticResource NeumorphicButtonBorderBrush}"
+                                Background="{DynamicResource NeumorphicSunkenBrush}"
+                                BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
                                 BorderThickness="1"
                                 HorizontalAlignment="Center"
                                 Margin="0,0,0,16">
@@ -603,12 +620,12 @@
                         </Border>
                         <TextBlock Text="Select a Model from Registry"
                                    FontSize="15" FontWeight="SemiBold"
-                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="Select an entry to configure replication targets and execute backup."
                                    FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    HorizontalAlignment="Center"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
@@ -627,34 +644,34 @@
                                 <TextBlock DockPanel.Dock="Left"
                                            Text="{Binding SelectedModel.Name}"
                                            FontSize="17" FontWeight="Bold"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
                                            TextWrapping="Wrap"
                                            MaxWidth="240"/>
 
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="▶ Tekla"
                                             Command="{Binding LaunchSelectedModelInTeklaCommand}"
-                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Style="{DynamicResource PrimaryButtonStyle}"
                                             Padding="10,4"
                                             FontSize="10"
                                             Margin="0,0,6,0"
                                             ToolTip="Directly launch this model inside Tekla Structures"/>
                                     <Button Content="📁 Open"
                                             Command="{Binding OpenSourceFolderCommand}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
                                             Padding="8,4"
                                             FontSize="10"
                                             Margin="0,0,8,0"
                                             ToolTip="Open model folder in Windows Explorer"/>
-                                    <Border Background="#0A223E"
-                                            BorderBrush="{StaticResource AccentCyanBrush}"
+                                    <Border Background="{DynamicResource NeumorphicSunkenBrush}"
+                                            BorderBrush="{DynamicResource AccentCyanBrush}"
                                             BorderThickness="1"
                                             CornerRadius="10"
                                             Padding="10,4"
                                             VerticalAlignment="Center">
                                         <TextBlock Text="READY"
                                                    FontSize="10" FontWeight="Bold"
-                                                   Foreground="{StaticResource AccentCyanBrush}"/>
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
                                     </Border>
                                 </StackPanel>
                             </DockPanel>
@@ -662,7 +679,7 @@
                             <!-- ── SECTION 1: CALCULATION / REPLICATION MODE ── -->
                             <TextBlock Text="REPLICATION MODE (KNOWN TARGETS)"
                                        FontSize="10" FontWeight="Bold"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        Margin="0,0,0,10"/>
 
                             <!-- 2-Column Mode Card Grid (Neumorphic Mode Cards) -->
@@ -677,23 +694,23 @@
                                 <CheckBox Grid.Column="0"
                                           IsChecked="{Binding CreateReserveBackup}"
                                           IsEnabled="{Binding IsNotBusy}"
-                                          Style="{StaticResource ModeCardCheckBoxStyle}">
+                                          Style="{DynamicResource ModeCardCheckBoxStyle}">
                                     <StackPanel>
                                         <DockPanel LastChildFill="False">
                                             <TextBlock Text="🗄  Reserve (Type 1)"
                                                        FontSize="11" FontWeight="Bold"
-                                                       Foreground="{StaticResource PrimaryTextBrush}"/>
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
                                             <Border DockPanel.Dock="Right"
-                                                    Background="#102545"
+                                                    Background="{DynamicResource NeumorphicSunkenBrush}"
                                                     CornerRadius="4"
                                                     Padding="5,1">
                                                 <TextBlock Text="SYNC" FontSize="9" FontWeight="Bold"
-                                                           Foreground="{StaticResource PrimaryLightBrush}"/>
+                                                           Foreground="{DynamicResource PrimaryLightBrush}"/>
                                             </Border>
                                         </DockPanel>
                                         <TextBlock Text="Automated incremental project mirror"
                                                    FontSize="10"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextWrapping="Wrap"
                                                    Margin="0,5,0,0"/>
                                     </StackPanel>
@@ -703,23 +720,23 @@
                                 <CheckBox Grid.Column="2"
                                           IsChecked="{Binding CreateCheckerBackup}"
                                           IsEnabled="{Binding IsNotBusy}"
-                                          Style="{StaticResource ModeCardCheckBoxStyle}">
+                                          Style="{DynamicResource ModeCardCheckBoxStyle}">
                                     <StackPanel>
                                         <DockPanel LastChildFill="False">
                                             <TextBlock Text="✅  Checker (Type 2)"
                                                        FontSize="11" FontWeight="Bold"
-                                                       Foreground="{StaticResource PrimaryTextBrush}"/>
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
                                             <Border DockPanel.Dock="Right"
-                                                    Background="#102545"
+                                                    Background="{DynamicResource NeumorphicSunkenBrush}"
                                                     CornerRadius="4"
                                                     Padding="5,1">
                                                 <TextBlock Text="REPLICA" FontSize="9" FontWeight="Bold"
-                                                           Foreground="{StaticResource PrimaryLightBrush}"/>
+                                                           Foreground="{DynamicResource PrimaryLightBrush}"/>
                                             </Border>
                                         </DockPanel>
                                         <TextBlock Text="Independent checker validation target"
                                                    FontSize="10"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextWrapping="Wrap"
                                                    Margin="0,5,0,0"/>
                                     </StackPanel>
@@ -727,7 +744,7 @@
                             </Grid>
 
                             <!-- ── SECTION 1B: BACKUP CONFIGURATION & SUFFIX (Neumorphic Sunken Card) ── -->
-                            <Border Style="{StaticResource NeumorphicSunkenBorderStyle}"
+                            <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
                                     CornerRadius="10"
                                     Padding="14,12"
                                     Margin="0,0,0,14">
@@ -736,18 +753,18 @@
                                         <TextBlock DockPanel.Dock="Left"
                                                    Text="⚙  BACKUP OPTIONS &amp; SUFFIX"
                                                    FontSize="10" FontWeight="Bold"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"/>
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
                                         <CheckBox DockPanel.Dock="Right"
                                                   Content="Include *.bak files"
                                                   IsChecked="{Binding IncludeBakFiles, Mode=TwoWay}"
                                                   FontSize="10"
-                                                  Foreground="{StaticResource PrimaryLightBrush}"
+                                                  Foreground="{DynamicResource PrimaryLightBrush}"
                                                   ToolTip="When unchecked (recommended), Tekla *.bak backup files are excluded to save disk space"/>
                                     </DockPanel>
 
                                     <!-- Target Folder Suffix -->
                                     <TextBlock Text="TARGET FOLDER SUFFIX"
-                                               Style="{StaticResource FieldLabelStyle}"
+                                               Style="{DynamicResource FieldLabelStyle}"
                                                Margin="0,0,0,4"/>
                                     <TextBox Text="{Binding TargetFolderSuffix, UpdateSourceTrigger=PropertyChanged}"
                                              GotFocus="OnSuffixGotFocus"
@@ -759,14 +776,14 @@
                                              Margin="0,0,0,4"/>
                                     <TextBlock Text="Suffix is auto-prefixed with '_' and appended after HHmm to avoid clash when live &amp; backup models are open."
                                                FontSize="9"
-                                               Foreground="{StaticResource MutedTextBrush}"/>
+                                               Foreground="{DynamicResource MutedTextBrush}"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Inquire Backups Button -->
                             <Button Content="🔍  Inquire Today's Backups &amp; Check Integrity"
                                     Command="{Binding InquireBackupsCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Style="{DynamicResource SecondaryButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Padding="0,9"
                                     Margin="0,0,0,12"/>
@@ -774,7 +791,7 @@
                             <!-- ── SECTION 4: ACTION CTA BUTTON (Radiant Neumorphic Button) ── -->
                             <Button Content="▶   EXECUTE MODEL REPLICATION"
                                     Command="{Binding CreateBackupCommand}"
-                                    Style="{StaticResource CreateBackupButtonStyle}"
+                                    Style="{DynamicResource CreateBackupButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Margin="0,2,0,0"/>
 
@@ -788,8 +805,8 @@
              ROW 3: PROGRESS BAR PANEL (Neumorphic Card - Visible only when IsBusy)
         ════════════════════════════════════════════════════════════════ -->
         <Border Grid.Row="3"
-                Style="{StaticResource NeumorphicCardBorderStyle}"
-                BorderBrush="{StaticResource AccentCyanBrush}"
+                Style="{DynamicResource NeumorphicCardBorderStyle}"
+                BorderBrush="{DynamicResource AccentCyanBrush}"
                 CornerRadius="10"
                 Margin="16,0,16,8"
                 Padding="16,10"
@@ -804,7 +821,7 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ProgressText}"
                                FontSize="11"
-                               Foreground="{StaticResource PrimaryLightBrush}"
+                               Foreground="{DynamicResource PrimaryLightBrush}"
                                TextTrimming="CharacterEllipsis"
                                Margin="0,0,0,6"/>
                     <ProgressBar Minimum="0" Maximum="100"
@@ -814,57 +831,131 @@
                 <TextBlock Grid.Column="1"
                            Text="{Binding ProgressPercentage, StringFormat='{}{0:F0}%'}"
                            FontSize="15" FontWeight="Bold"
-                           Foreground="{StaticResource AccentCyanBrush}"
+                           Foreground="{DynamicResource AccentCyanBrush}"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Center"/>
 
                 <Button Grid.Column="2"
                         Content="⏹  Cancel"
                         Command="{Binding CancelBackupCommand}"
-                        Style="{StaticResource DangerButtonStyle}"
+                        Style="{DynamicResource DangerButtonStyle}"
                         Padding="14,6"
                         VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
         <!-- ═══════════════════════════════════════════════════════════════
-             ROW 4: STATUS BAR (Dark Inset Footer)
+             ROW 4: EXPANDED FOOTER (Popular Quotes & System Status)
         ════════════════════════════════════════════════════════════════ -->
         <Border Grid.Row="4"
-                Background="{StaticResource HeaderBgBrush}"
-                BorderBrush="{StaticResource BorderColorBrush}"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="16,0">
-            <DockPanel LastChildFill="True">
-                <!-- Config Path & Build Version on Right -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding FullBuildDisplay}"
-                               FontSize="10" FontWeight="SemiBold"
-                               Foreground="{StaticResource PrimaryLightBrush}"
-                               Margin="0,0,12,0"/>
-                    <TextBlock Text="|"
-                               FontSize="10"
-                               Foreground="{StaticResource CardBorderBrush}"
-                               Margin="0,0,12,0"/>
-                    <TextBlock Text="{Binding ConfigFilePath, StringFormat='Config: {0}'}"
-                               FontSize="10"
-                               Foreground="{StaticResource MutedTextBrush}"
-                               VerticalAlignment="Center"
-                               ToolTip="{Binding ConfigFilePath}"/>
-                </StackPanel>
+                Padding="16,8,16,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Quote Banner -->
+                    <RowDefinition Height="Auto"/> <!-- Status & Config Info -->
+                </Grid.RowDefinitions>
 
-                <!-- Status Message on Left with glowing dot -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="● "
-                               FontSize="10"
-                               Foreground="{StaticResource SuccessBrush}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding StatusMessage}"
-                               FontSize="11"
-                               Foreground="{StaticResource PrimaryLightBrush}"
-                               VerticalAlignment="Center"/>
-                </StackPanel>
-            </DockPanel>
+                <!-- ROW 0: POPULAR QUOTE CARD (Replication Inspiration) -->
+                <Border Grid.Row="0"
+                        Style="{DynamicResource NeumorphicSunkenBorderStyle}"
+                        CornerRadius="8"
+                        Padding="12,7"
+                        Margin="0,0,0,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/> <!-- Badge / Category -->
+                            <ColumnDefinition Width="*"/>    <!-- Quote & Author -->
+                            <ColumnDefinition Width="Auto"/> <!-- Next Quote Button -->
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Quote Badge & Category -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <Border Background="{DynamicResource AccentBlueBrush}"
+                                    CornerRadius="5"
+                                    Padding="6,2"
+                                    Margin="0,0,8,0">
+                                <TextBlock Text="💡 QUOTE"
+                                           FontSize="9"
+                                           FontWeight="ExtraBold"
+                                           Foreground="White"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <Border Style="{DynamicResource NeumorphicCardBorderStyle}"
+                                    CornerRadius="5"
+                                    Padding="6,2">
+                                <TextBlock Text="{Binding CurrentQuoteCategory}"
+                                           FontSize="9"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentCyanBrush}"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Quote Content (Italicized Quote & Author) -->
+                        <TextBlock Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis">
+                            <Run Text="“" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentTealBrush}"/>
+                            <Run Text="{Binding CurrentQuoteText, Mode=OneWay}"
+                                 FontStyle="Italic"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <Run Text="”" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentTealBrush}"/>
+                            <Run Text="  — " FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <Run Text="{Binding CurrentQuoteAuthor, Mode=OneWay}"
+                                 FontWeight="Bold"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource PrimaryLightBrush}"/>
+                        </TextBlock>
+
+                        <!-- Cycle Quote Button -->
+                        <Button Grid.Column="2"
+                                Content="🎲 Next Quote"
+                                Command="{Binding NextQuoteCommand}"
+                                Style="{DynamicResource SecondaryButtonStyle}"
+                                Padding="8,3"
+                                FontSize="10"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                ToolTip="Get another popular quote from the 100-quote engineering collection"/>
+                    </Grid>
+                </Border>
+
+                <!-- ROW 1: STATUS BAR (Live Status on Left, Config & Build on Right) -->
+                <DockPanel Grid.Row="1" LastChildFill="True">
+                    <!-- Config Path & Build Version on Right -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FullBuildDisplay}"
+                                   FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryLightBrush}"
+                                   Margin="0,0,12,0"/>
+                        <TextBlock Text="|"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource CardBorderBrush}"
+                                   Margin="0,0,12,0"/>
+                        <TextBlock Text="{Binding ConfigFilePath, StringFormat='Config: {0}'}"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Center"
+                                   ToolTip="{Binding ConfigFilePath}"/>
+                    </StackPanel>
+
+                    <!-- Status Message on Left with glowing dot -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="● "
+                                   FontSize="10"
+                                   Foreground="{DynamicResource SuccessBrush}"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource PrimaryLightBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
         </Border>
 
         <!-- ═══════════════════════════════════════════════════════════════
@@ -877,8 +968,8 @@
                 MaxWidth="420"
                 Panel.ZIndex="999"
                 Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVisibility}}">
-            <Border Background="{StaticResource NeumorphicCardBrush}"
-                    BorderBrush="{StaticResource AccentCyanBrush}"
+            <Border Background="{DynamicResource NeumorphicCardBrush}"
+                    BorderBrush="{DynamicResource AccentCyanBrush}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="16,14">
@@ -898,18 +989,18 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ToastTitle}"
                                    FontSize="12" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentCyanBrush}"
+                                   Foreground="{DynamicResource AccentCyanBrush}"
                                    Margin="0,0,0,2"/>
                         <TextBlock Text="{Binding ToastMessage}"
                                    FontSize="11"
-                                   Foreground="{StaticResource PrimaryLightBrush}"
+                                   Foreground="{DynamicResource PrimaryLightBrush}"
                                    TextWrapping="Wrap"/>
                     </StackPanel>
 
                     <Button Grid.Column="2"
                             Content="✕"
                             Command="{Binding DismissToastCommand}"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{DynamicResource SecondaryButtonStyle}"
                             Padding="6,2"
                             FontSize="10"
                             VerticalAlignment="Top"

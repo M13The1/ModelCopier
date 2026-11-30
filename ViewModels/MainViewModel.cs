@@ -179,6 +179,14 @@ namespace ModelCopier.ViewModels
             _incrementalTimer.Tick += OnIncrementalTimerTick;
             ResetIncrementalTimer();
 
+            // Next Quote Command
+            NextQuoteCommand = new RelayCommand(_ => NextQuote());
+            NextQuote();
+
+            // Initialize visual theme
+            _selectedTheme = string.IsNullOrWhiteSpace(_config.CurrentTheme) ? "Dark Precision" : _config.CurrentTheme;
+            ThemeService.ApplyTheme(_selectedTheme);
+
             UpdateDestinationPreview();
         }
 
@@ -808,6 +816,7 @@ namespace ModelCopier.ViewModels
 
                 _configService.Save(_config);
                 _ = UpdateStorageInfoAsync();
+                NextQuote();
 
                 if (totalCopiedAcrossModels > 0)
                 {
@@ -1049,8 +1058,61 @@ namespace ModelCopier.ViewModels
 
         public string RecordsFilePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Records.txt");
 
+        // ── Visual Theming (Day Mode, Dark Precision, Cyberpunk, Nordic, Emerald) ─
+
+        private string _selectedTheme = "Dark Precision";
+        public IReadOnlyList<string> AvailableThemes => ThemeService.AvailableThemes;
+
+        public string SelectedTheme
+        {
+            get => _selectedTheme;
+            set
+            {
+                if (SetField(ref _selectedTheme, value))
+                {
+                    ThemeService.ApplyTheme(value);
+                    _config.CurrentTheme = value;
+                    _configService.Save(_config);
+                    StatusMessage = $"Visual theme changed to {value}.";
+                }
+            }
+        }
+
+        // ── Popular Quotes Database (100 quotes) ─────────────────────────
+
+        private string _currentQuoteText = string.Empty;
+        private string _currentQuoteAuthor = string.Empty;
+        private string _currentQuoteCategory = string.Empty;
+
+        public string CurrentQuoteText
+        {
+            get => _currentQuoteText;
+            private set => SetField(ref _currentQuoteText, value);
+        }
+
+        public string CurrentQuoteAuthor
+        {
+            get => _currentQuoteAuthor;
+            private set => SetField(ref _currentQuoteAuthor, value);
+        }
+
+        public string CurrentQuoteCategory
+        {
+            get => _currentQuoteCategory;
+            private set => SetField(ref _currentQuoteCategory, value);
+        }
+
+        public void NextQuote()
+        {
+            var q = QuoteService.GetRandomQuote();
+            CurrentQuoteText = q.Text;
+            CurrentQuoteAuthor = q.Author;
+            CurrentQuoteCategory = q.Category;
+        }
+
         // ── Commands ─────────────────────────────────────────────────────
 
+        public ICommand NextQuoteCommand                  { get; }
         public ICommand AddCommand                        { get; }
         public ICommand EditCommand                       { get; }
         public ICommand DeleteCommand                     { get; }
@@ -1617,6 +1679,9 @@ namespace ModelCopier.ViewModels
                 ProgressPercentage = 100;
                 ProgressText       = $"Completed ✓ ({totalCopied} files copied, {totalSkipped} skipped)";
                 StatusMessage      = $"Backup completed in {FormatDuration(totalDuration)} ({totalCopied} copied, {totalSkipped} skipped).";
+
+                // Refresh quote for each completed replication
+                NextQuote();
 
                 // Surface Chime, Taskbar Flash, and Toast Notification
                 ShowToast(

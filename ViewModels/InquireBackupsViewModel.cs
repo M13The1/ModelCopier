@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using ModelCopier.Models;
 using ModelCopier.Services;
+using ModelCopier.Views;
 
 namespace ModelCopier.ViewModels
 {
@@ -53,7 +54,7 @@ namespace ModelCopier.ViewModels
                     bool launched = BackupService.LaunchInTekla(path);
                     if (!launched)
                     {
-                        MessageBox.Show(
+                        CustomMessageBox.Show(
                             "Tekla Structures executable was not found automatically.\n" +
                             "Please ensure Tekla Structures is installed in standard Program Files directory.",
                             "Tekla Not Found",

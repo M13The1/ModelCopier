@@ -1,17 +1,42 @@
+using System;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using ModelCopier.ViewModels;
+using ModelCopier.Views;
 
 namespace ModelCopier
 {
     public partial class MainWindow : Window
     {
+        [DllImport("dwmapi.dll", PreserveSig = true)]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
         private bool _hadTextWhileEditing = false;
         private bool _suppressWarning = false;
 
         public MainWindow()
         {
             InitializeComponent();
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            try
+            {
+                var handle = new WindowInteropHelper(this).Handle;
+                if (handle != IntPtr.Zero)
+                {
+                    int darkMode = 1;
+                    if (DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int)) != 0)
+                    {
+                        DwmSetWindowAttribute(handle, 19, ref darkMode, sizeof(int));
+                    }
+                }
+            }
+            catch { }
         }
 
         private void OnWindowDragOver(object sender, DragEventArgs e)
@@ -76,7 +101,7 @@ namespace ModelCopier
                     _suppressWarning = true;
                     try
                     {
-                        MessageBox.Show(
+                        CustomMessageBox.Show(
                             "Having a suffix is helpful in avoiding clash with live Tekla Structures model when both are opened.\n\n" +
                             "It is strongly recommended to specify a suffix (e.g., _bak, _QC, _RevA) so the backup model can be identified and opened safely alongside the active model.",
                             "Suffix Recommended",

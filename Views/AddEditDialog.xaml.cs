@@ -1,10 +1,16 @@
-using ModelCopier.ViewModels;
+using System;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
+using ModelCopier.ViewModels;
 
 namespace ModelCopier.Views
 {
     public partial class AddEditDialog : Window
     {
+        [DllImport("dwmapi.dll", PreserveSig = true)]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
         private readonly AddEditViewModel _vm;
 
         public AddEditDialog(AddEditViewModel viewModel)
@@ -12,6 +18,24 @@ namespace ModelCopier.Views
             InitializeComponent();
             _vm = viewModel;
             DataContext = viewModel;
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            try
+            {
+                var handle = new WindowInteropHelper(this).Handle;
+                if (handle != IntPtr.Zero)
+                {
+                    int darkMode = 1;
+                    if (DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int)) != 0)
+                    {
+                        DwmSetWindowAttribute(handle, 19, ref darkMode, sizeof(int));
+                    }
+                }
+            }
+            catch { }
         }
 
         private void OnOk(object sender, RoutedEventArgs e)

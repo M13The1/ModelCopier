@@ -684,7 +684,7 @@ namespace ModelCopier.ViewModels
                 {
                     if (string.IsNullOrWhiteSpace(SelectedModel.IncrementalTargetPath))
                     {
-                        var ask = MessageBox.Show(
+                        var ask = CustomMessageBox.Show(
                             $"Model '{SelectedModel.Name}' does not have an Incremental Target Directory configured.\n\n" +
                             "Would you like to edit this model now to select an Incremental Target folder?",
                             "Incremental Target Required",
@@ -704,7 +704,7 @@ namespace ModelCopier.ViewModels
                 }
                 else
                 {
-                    MessageBox.Show("Please check the 'Incremental' box on the model(s) you want to include in live sync.",
+                    CustomMessageBox.Show("Please check the 'Incremental' box on the model(s) you want to include in live sync.",
                         "No Models Selected", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
@@ -767,7 +767,7 @@ namespace ModelCopier.ViewModels
                     {
                         if (!isAutomated && targets.Count == 1)
                         {
-                            MessageBox.Show(
+                            CustomMessageBox.Show(
                                 $"Model '{model.Name}' does not have an Incremental Target Directory configured.\n\n" +
                                 "Click 'Edit' to set an Incremental Target folder.",
                                 "Incremental Path Required",
@@ -1116,7 +1116,7 @@ namespace ModelCopier.ViewModels
             if (SelectedModel == null) return;
             if (!Directory.Exists(SelectedModel.LiveModelPath))
             {
-                MessageBox.Show(
+                CustomMessageBox.Show(
                     $"Cannot launch in Tekla: Model folder '{SelectedModel.Name}' does not exist inside source path:\n\n{SelectedModel.SourcePath}\n\nExpected full path:\n{SelectedModel.LiveModelPath}",
                     "Model Folder Not Found",
                     MessageBoxButton.OK,
@@ -1127,7 +1127,7 @@ namespace ModelCopier.ViewModels
             bool launched = BackupService.LaunchInTekla(SelectedModel.LiveModelPath, _config.TeklaStructuresExePath);
             if (!launched)
             {
-                var prompt = MessageBox.Show(
+                var prompt = CustomMessageBox.Show(
                     "TeklaStructures.exe could not be detected automatically.\n\n" +
                     "Would you like to browse and locate TeklaStructures.exe manually?",
                     "Tekla Not Found",
@@ -1382,7 +1382,7 @@ namespace ModelCopier.ViewModels
         {
             if (SelectedModel == null) return;
 
-            var result = MessageBox.Show(
+            var result = CustomMessageBox.Show(
                 $"Remove '{SelectedModel.Name}' from the list?\n\n" +
                 "This does not delete any files on disk.",
                 "Confirm Remove",
@@ -1410,7 +1410,7 @@ namespace ModelCopier.ViewModels
             {
                 if (!isAutomated)
                 {
-                    MessageBox.Show(
+                    CustomMessageBox.Show(
                         $"Model folder '{SelectedModel.Name}' was not found in source path:\n\n{SelectedModel.SourcePath}\n\nExpected full path:\n{SelectedModel.LiveModelPath}\n\nThe application will only copy the model folder if it exists. Backup aborted.",
                         "Model Folder Not Found",
                         MessageBoxButton.OK, MessageBoxImage.Error);
@@ -1424,7 +1424,7 @@ namespace ModelCopier.ViewModels
             {
                 if (!isAutomated)
                 {
-                    MessageBox.Show(
+                    CustomMessageBox.Show(
                         "Please select at least one backup mode (Reserve or Checker).",
                         "No Backup Type Selected",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -1437,7 +1437,7 @@ namespace ModelCopier.ViewModels
             {
                 if (!isAutomated)
                 {
-                    MessageBox.Show(
+                    CustomMessageBox.Show(
                         "Reserve Backup is ticked but the Reserve Target Path is not configured.\n" +
                         "Please edit the model entry first.",
                         "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -1448,7 +1448,7 @@ namespace ModelCopier.ViewModels
             {
                 if (!isAutomated)
                 {
-                    MessageBox.Show(
+                    CustomMessageBox.Show(
                         "Checker Backup is ticked but the Checker Target Path is not configured.\n" +
                         "Please edit the model entry first.",
                         "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -1489,7 +1489,7 @@ namespace ModelCopier.ViewModels
                                  $"• Available: {BackupService.FormatBytes(resFree)}\n\n" +
                                  "Backup aborted to prevent disk exhaustion.";
                     if (!isAutomated)
-                        MessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
+                        CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
                     ShowToast("Disk Space Error", msg, isSuccess: false);
                     StatusMessage = "Aborted: Insufficient disk space on Reserve drive.";
                     return;
@@ -1506,7 +1506,7 @@ namespace ModelCopier.ViewModels
                                  $"• Available: {BackupService.FormatBytes(chkFree)}\n\n" +
                                  "Backup aborted to prevent disk exhaustion.";
                     if (!isAutomated)
-                        MessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
+                        CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
                     ShowToast("Disk Space Error", msg, isSuccess: false);
                     StatusMessage = "Aborted: Insufficient disk space on Checker drive.";
                     return;
@@ -1518,7 +1518,7 @@ namespace ModelCopier.ViewModels
             {
                 if (string.IsNullOrWhiteSpace(TargetFolderSuffix))
                 {
-                    var prompt = MessageBox.Show(
+                    var prompt = CustomMessageBox.Show(
                         "No target folder suffix is specified.\n\n" +
                         "Having a suffix is helpful in avoiding clash with live Tekla Structures model when both are opened.\n\n" +
                         "Are you sure you want to proceed without a suffix?",
@@ -1531,7 +1531,7 @@ namespace ModelCopier.ViewModels
 
                 if (reserveDest != null && Directory.Exists(reserveDest) && Directory.EnumerateFileSystemEntries(reserveDest).Any())
                 {
-                    var prompt = MessageBox.Show(
+                    var prompt = CustomMessageBox.Show(
                         $"The Reserve backup destination folder is not empty:\n\n{reserveDest}\n\n" +
                         "A backup may have already been created for this time slice.\n" +
                         "Do you want to overwrite existing files?\n\n" +
@@ -1544,7 +1544,7 @@ namespace ModelCopier.ViewModels
 
                 if (checkerDest != null && Directory.Exists(checkerDest) && Directory.EnumerateFileSystemEntries(checkerDest).Any())
                 {
-                    var prompt = MessageBox.Show(
+                    var prompt = CustomMessageBox.Show(
                         $"The Checker backup destination folder is not empty:\n\n{checkerDest}\n\n" +
                         "A backup may have already been created for this time slice.\n" +
                         "Do you want to overwrite existing files?\n\n" +
@@ -1633,7 +1633,7 @@ namespace ModelCopier.ViewModels
                                        $"• Files skipped: {totalSkipped} (single-user converted, locks/bak skipped)\n" +
                                        $"• Time taken: {FormatDuration(totalDuration)}";
 
-                    MessageBox.Show(finishMsg, "Backup Succeeded", MessageBoxButton.OK, MessageBoxImage.Information);
+                    CustomMessageBox.Show(finishMsg, "Backup Succeeded", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (OperationCanceledException)
@@ -1646,7 +1646,7 @@ namespace ModelCopier.ViewModels
             {
                 if (!isAutomated)
                 {
-                    MessageBox.Show(
+                    CustomMessageBox.Show(
                         $"Backup failed:\n\n{ex.Message}",
                         "Backup Error",
                         MessageBoxButton.OK, MessageBoxImage.Error);

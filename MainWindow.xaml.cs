@@ -1,8 +1,6 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using ModelCopier.ViewModels;
 using ModelCopier.Views;
 using ModelCopier.Services;
@@ -11,33 +9,28 @@ namespace ModelCopier
 {
     public partial class MainWindow : Window
     {
-        [DllImport("dwmapi.dll", PreserveSig = true)]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
         private bool _hadTextWhileEditing = false;
         private bool _suppressWarning = false;
 
         public MainWindow()
         {
             InitializeComponent();
+            ApplyOptimalStartupSize();
+        }
+
+        private void ApplyOptimalStartupSize()
+        {
+            Rect workArea = SystemParameters.WorkArea;
+            Width = Math.Min(1440, Math.Max(MinWidth, workArea.Width * 0.94));
+            Height = Math.Min(880, Math.Max(MinHeight, workArea.Height * 0.94));
+            Left = workArea.Left + (workArea.Width - Width) / 2.0;
+            Top = workArea.Top + (workArea.Height - Height) / 2.0;
         }
 
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            try
-            {
-                var handle = new WindowInteropHelper(this).Handle;
-                if (handle != IntPtr.Zero)
-                {
-                    int darkMode = ThemeService.CurrentTheme != "Day Precision" ? 1 : 0;
-                    if (DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int)) != 0)
-                    {
-                        DwmSetWindowAttribute(handle, 19, ref darkMode, sizeof(int));
-                    }
-                }
-            }
-            catch { }
+            ThemeService.ApplyWindowTitlebarTheme(this);
         }
 
         private void OnWindowDragOver(object sender, DragEventArgs e)

@@ -1,0 +1,80 @@
+<UserControl x:Class="ModelCopier.Controls.RadialSpeedMeter"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="148" Height="118"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+    <Grid>
+        <!-- Static Gauge Backdrop, Ticks, Labels & Redline Zone -->
+        <Canvas x:Name="GaugeCanvas" Width="148" Height="118">
+            <!-- Sunken Circular Bezel Ring -->
+            <Ellipse Canvas.Left="16" Canvas.Top="8"
+                     Width="116" Height="116"
+                     Fill="{DynamicResource NeumorphicSunkenBrush}"
+                     Stroke="{DynamicResource CardBorderBrush}"
+                     StrokeThickness="1.2"/>
+
+            <!-- Background 240-deg Track Arc -->
+            <Path x:Name="TrackArcPath"
+                  Stroke="{DynamicResource BorderColorBrush}"
+                  StrokeThickness="7"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"/>
+
+            <!-- Redline Zone Arc (500 - 1000+ MB/s) -->
+            <Path x:Name="RedlineArcPath"
+                  Stroke="{DynamicResource DangerBrush}"
+                  Opacity="0.45"
+                  StrokeThickness="7"
+                  StrokeEndLineCap="Round"/>
+
+            <!-- Active Value Swept Arc -->
+            <Path x:Name="ValueArcPath"
+                  Stroke="{DynamicResource AccentCyanBrush}"
+                  StrokeThickness="7"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"/>
+
+            <!-- Ticks & Labels Container -->
+            <Canvas x:Name="TicksCanvas" Width="148" Height="118"/>
+
+            <!-- Animated Tachometer Needle -->
+            <Polygon x:Name="NeedlePolygon"
+                     Points="72.4,66 74,23 75.6,66"
+                     Fill="{DynamicResource AccentTealBrush}">
+                <Polygon.RenderTransform>
+                    <RotateTransform x:Name="NeedleRotate" Angle="-120" CenterX="74" CenterY="66"/>
+                </Polygon.RenderTransform>
+            </Polygon>
+
+            <!-- Center Hub Cap -->
+            <Ellipse Canvas.Left="68" Canvas.Top="60"
+                     Width="12" Height="12"
+                     Fill="{DynamicResource CardBrush}"
+                     Stroke="{DynamicResource AccentCyanBrush}"
+                     StrokeThickness="1.8"/>
+            <Ellipse Canvas.Left="71.5" Canvas.Top="63.5"
+                     Width="5" Height="5"
+                     Fill="{DynamicResource AccentTealBrush}"/>
+        </Canvas>
+
+        <!-- Digital Speed Readout inside Bottom Gap -->
+        <StackPanel VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,4">
+            <TextBlock x:Name="SpeedReadoutText"
+                       Text="0.0"
+                       FontSize="13"
+                       FontWeight="ExtraBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       HorizontalAlignment="Center"
+                       LineHeight="14"/>
+            <TextBlock Text="MB/s"
+                       FontSize="8"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AccentCyanBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,-1,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

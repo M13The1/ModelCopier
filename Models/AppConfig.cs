@@ -10,6 +10,9 @@ namespace ModelCopier.Models
         /// <summary>Optional custom path to TeklaStructures.exe if auto-detection is overridden.</summary>
         public string? TeklaStructuresExePath { get; set; }
 
+        /// <summary>Maps normalized Tekla version strings (e.g. '2024.0', '2023.0') to user-selected TeklaStructures.exe paths.</summary>
+        public Dictionary<string, string> TeklaVersionPaths { get; set; } = new();
+
         /// <summary>Whether automated background interval backups are enabled.</summary>
         public bool AutoBackupEnabled { get; set; } = false;
 
@@ -22,7 +25,7 @@ namespace ModelCopier.Models
         /// <summary>Whether to play a sound chime on backup completion.</summary>
         public bool PlaySoundOnCompletion { get; set; } = true;
 
-        /// <summary>Current active visual theme (e.g. 'Dark Precision', 'Day Precision', 'Cyberpunk Neon').</summary>
+        /// <summary>Current active visual theme (e.g. 'Dark Precision', 'Day Precision', 'Nordic Steel', 'Fluent Mica Dark').</summary>
         public string CurrentTheme { get; set; } = "Dark Precision";
     }
 }

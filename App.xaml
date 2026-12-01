@@ -102,6 +102,12 @@
             <GradientStop Color="#5EEAD4" Offset="1.0"/>
         </LinearGradientBrush>
 
+        <SolidColorBrush x:Key="AccentForegroundBrush" Color="#040D1A"/>
+
+        <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
+        <Thickness x:Key="CardStrokeThickness">1</Thickness>
+        <Thickness x:Key="ButtonStrokeThickness">1</Thickness>
+
         <!-- ═══════════════════════════════════════════════════════════════
              GLOBAL CRISP TEXT & PIXEL GRID RENDERING (Fix Blurry Fonts)
         ════════════════════════════════════════════════════════════════ -->
@@ -135,14 +141,14 @@
         <Style x:Key="NeumorphicCardBorderStyle" TargetType="Border">
             <Setter Property="Background"      Value="{DynamicResource NeumorphicCardBrush}"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource NeumorphicCardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource CardStrokeThickness}"/>
             <Setter Property="CornerRadius"    Value="14"/>
         </Style>
 
         <Style x:Key="NeumorphicSunkenBorderStyle" TargetType="Border">
             <Setter Property="Background"      Value="{DynamicResource NeumorphicSunkenBrush}"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource NeumorphicSunkenBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ButtonStrokeThickness}"/>
             <Setter Property="CornerRadius"    Value="10"/>
         </Style>
 
@@ -157,7 +163,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Thumb}">
-                        <Border Background="#1E3354"
+                        <Border Background="{DynamicResource CardBorderBrush}"
                                 CornerRadius="3"
                                 Margin="1"/>
                     </ControlTemplate>
@@ -213,7 +219,7 @@
         <!-- Primary (Cyan filled with Neumorphic Aura & Bevel) -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
             <Setter Property="Background"      Value="{DynamicResource AccentGradientBrush}"/>
-            <Setter Property="Foreground"      Value="#040D1A"/>
+            <Setter Property="Foreground"      Value="{DynamicResource AccentForegroundBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource AccentTealBrush}"/>
             <Setter Property="Padding"         Value="14,7"/>
@@ -237,12 +243,13 @@
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentGradientHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#0284C7"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBlueBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Background" Value="#121D30"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1A2840"/>
-                                <Setter Property="Foreground" Value="#475569"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NeumorphicSunkenBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource BorderColorBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -255,7 +262,7 @@
             <Setter Property="Background"      Value="{DynamicResource NeumorphicButtonBrush}"/>
             <Setter Property="Foreground"      Value="{DynamicResource PrimaryLightBrush}"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource NeumorphicButtonBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ButtonStrokeThickness}"/>
             <Setter Property="Padding"         Value="12,6"/>
             <Setter Property="FontSize"        Value="11"/>
             <Setter Property="FontWeight"      Value="SemiBold"/>
@@ -283,9 +290,10 @@
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource NeumorphicButtonPressedBorderBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground"  Value="#475569"/>
-                                <Setter Property="BorderBrush" Value="#111B2B"/>
-                                <Setter TargetName="bd" Property="Background" Value="#080E18"/>
+                                <Setter Property="Foreground"  Value="{DynamicResource MutedTextBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderColorBrush}"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NeumorphicSunkenBrush}"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.6"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -317,16 +325,18 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#38151D"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerHoverBrush}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource DangerHoverBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1A090D"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#3B1015"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerBorderBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground"  Value="#475569"/>
-                                <Setter Property="BorderBrush" Value="#1A1F2E"/>
+                                <Setter Property="Foreground"  Value="{DynamicResource MutedTextBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderColorBrush}"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -432,7 +442,7 @@
         <!-- Execute Backup (Radiant Cyan Gradient CTA with Crisp Neumorphic Styling) -->
         <Style x:Key="CreateBackupButtonStyle" TargetType="Button">
             <Setter Property="Background"   Value="{DynamicResource AccentGradientBrush}"/>
-            <Setter Property="Foreground"   Value="#030B17"/>
+            <Setter Property="Foreground"   Value="{DynamicResource AccentForegroundBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush"  Value="{DynamicResource AccentTealBrush}"/>
             <Setter Property="Padding"      Value="0,13"/>
@@ -456,11 +466,12 @@
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentGradientHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#0284C7"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBlueBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Background" Value="#121D30"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1A2840"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NeumorphicSunkenBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource BorderColorBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -475,7 +486,7 @@
         <Style x:Key="ModeCardCheckBoxStyle" TargetType="CheckBox">
             <Setter Property="Background"      Value="{DynamicResource NeumorphicButtonBrush}"/>
             <Setter Property="BorderBrush"     Value="{DynamicResource NeumorphicButtonBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="{DynamicResource ButtonStrokeThickness}"/>
             <Setter Property="Padding"         Value="14,12"/>
             <Setter Property="Cursor"          Value="Hand"/>
             <Setter Property="Template">

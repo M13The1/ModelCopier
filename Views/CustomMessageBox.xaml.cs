@@ -1,23 +1,18 @@
 using System;
 using System.Linq;
 using System.Media;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using ModelCopier.Services;
 
 namespace ModelCopier.Views
 {
     /// <summary>
-    /// Dark neumorphic WPF message box matching the BuildSmith Precision Suite theme.
+    /// Theme-aware WPF message box matching the BuildSmith Precision Suite theme.
     /// Provides a modern drop-in replacement for Windows WinForm/Win32 MessageBox.Show.
     /// </summary>
     public partial class CustomMessageBox : Window
     {
-        [DllImport("dwmapi.dll", PreserveSig = true)]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
         public MessageBoxResult Result { get; private set; } = MessageBoxResult.None;
 
         public CustomMessageBox()
@@ -28,22 +23,7 @@ namespace ModelCopier.Views
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            try
-            {
-                var handle = new WindowInteropHelper(this).Handle;
-                if (handle != IntPtr.Zero)
-                {
-                    int darkMode = ThemeService.CurrentTheme != "Day Precision" ? 1 : 0;
-                    if (DwmSetWindowAttribute(handle, 20, ref darkMode, sizeof(int)) != 0)
-                    {
-                        DwmSetWindowAttribute(handle, 19, ref darkMode, sizeof(int));
-                    }
-                }
-            }
-            catch
-            {
-                // Supported in Windows 10 build 18985+ / Windows 11; ignore on older versions
-            }
+            ThemeService.ApplyWindowTitlebarTheme(this);
         }
 
         public static MessageBoxResult Show(
@@ -136,7 +116,7 @@ namespace ModelCopier.Views
                     IconText.Foreground = cyanBrush;
                     IconBadgeBorder.BorderBrush = cyanBrush;
                     TitleText.Foreground = cyanBrush;
-                    CategoryText.Text = "TEKLA MODEL REPLICATION ENGINE";
+                    CategoryText.Text = "TEKLA MODEL REPLICATION ENGINE • M13 STUDIO";
                 }
             }
 

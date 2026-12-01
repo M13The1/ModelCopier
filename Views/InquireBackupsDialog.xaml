@@ -6,7 +6,7 @@
         Width="780" Height="560"
         MinWidth="680" MinHeight="480"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI"
+        FontFamily="{DynamicResource AppFontFamily}"
         Background="{DynamicResource AppBgBrush}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
@@ -190,9 +190,10 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
+                                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding FolderName}"
                                                            FontSize="12" FontWeight="Bold"
+                                                           TextWrapping="Wrap"
                                                            Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                     <TextBlock Text="{Binding FileCount, StringFormat='Files: {0}'}"
@@ -273,9 +274,10 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
+                                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                                 <TextBlock Text="{Binding FolderName}"
                                                            FontSize="12" FontWeight="Bold"
+                                                           TextWrapping="Wrap"
                                                            Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                     <TextBlock Text="{Binding FileCount, StringFormat='Files: {0}'}"

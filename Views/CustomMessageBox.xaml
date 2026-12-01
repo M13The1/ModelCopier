@@ -10,7 +10,7 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
-        FontFamily="Segoe UI"
+        FontFamily="{DynamicResource AppFontFamily}"
         Background="{DynamicResource AppBgBrush}"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
@@ -60,7 +60,7 @@
                                Foreground="{DynamicResource AccentCyanBrush}"
                                Margin="0,0,0,2"/>
                     <TextBlock x:Name="CategoryText"
-                               Text="TEKLA MODEL REPLICATION ENGINE"
+                               Text="TEKLA MODEL REPLICATION ENGINE • M13 STUDIO"
                                FontSize="9"
                                FontWeight="Bold"
                                Foreground="{DynamicResource SecondaryTextBrush}"/>

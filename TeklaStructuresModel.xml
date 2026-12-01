@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE TeklaStructuresModels>
+<TeklaStructuresModels>
+    <Model>
+        <Name>M2610-02_CROSSOVER</Name>
+        <Designer>PROJ-DESIGNER</Designer>
+        <Description>Setup for Steel Detailing</Description>
+        <Version>2024 Service Pack 13</Version>
+        <ProductVersion>2024.0</ProductVersion>
+        <Language>enu</Language>
+        <Template></Template>
+        <Environment>usa</Environment>
+        <IsTemplate>FALSE</IsTemplate>
+        <XS_PROJECT></XS_PROJECT>
+        <XS_FIRM>\\192.168.2.50\50d\2024_LiveModels_US_Imperial\FIRM_PSP_R01</XS_FIRM>
+        <XS_SYSTEM>C:\TeklaStructures\2024.0\environments\usa\Imperial\Steel\DrawingSettings\;C:\TeklaStructures\2024.0\environments\usa\Imperial\Steel\ModelingSettings\;C:\TeklaStructures\2024.0\environments\usa\Imperial\Steel\Reports\;C:\TeklaStructures\2024.0\environment</XS_SYSTEM>
+        <ConnectedId></ConnectedId>
+    </Model>
+</TeklaStructuresModels>

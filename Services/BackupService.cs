@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
+using Microsoft.Win32;
 using ModelCopier.Models;
 
 namespace ModelCopier.Services
@@ -31,6 +35,10 @@ namespace ModelCopier.Services
         public int CopiedFiles { get; init; }
         public int SkippedFiles { get; init; }
         public string CurrentFile { get; init; } = string.Empty;
+        public long BytesCopied { get; init; }
+        public long TotalBytes { get; init; }
+        public double SpeedMBps { get; init; }
+        public double FilesPerSecond { get; init; }
 
         public double Percentage =>
             TotalFiles == 0 ? 0 : (double)CopiedFiles / TotalFiles * 100.0;
@@ -222,7 +230,12 @@ namespace ModelCopier.Services
             }
 
             int total = filesToCopy.Count;
+            long totalBytes = filesToCopy.Sum(f => new FileInfo(f).Length);
             int copied = 0;
+            long bytesCopied = 0;
+            long lastSampleBytes = 0;
+            double lastSampleTime = 0;
+            double smoothedMBps = 0;
             var renamedFiles = new List<string>();
 
             Directory.CreateDirectory(targetDir);
@@ -244,17 +257,27 @@ namespace ModelCopier.Services
                 if (!string.IsNullOrEmpty(destDir))
                     Directory.CreateDirectory(destDir);
 
+                var srcInfo = new FileInfo(srcFile);
+                long fileSize = srcInfo.Exists ? srcInfo.Length : 0;
                 string src = srcFile;
                 string dst = destFile;
                 await Task.Run(() => File.Copy(src, dst, overwrite: true), cancellationToken);
 
                 copied++;
+                bytesCopied += fileSize;
+                var (speedMBps, filesPerSec) = UpdateSpeedSample(
+                    sw, bytesCopied, copied, ref lastSampleBytes, ref lastSampleTime, ref smoothedMBps);
+
                 progress?.Report(new BackupProgress
                 {
-                    TotalFiles   = total,
-                    CopiedFiles  = copied,
-                    SkippedFiles = ignoredFiles.Count,
-                    CurrentFile  = destRelative
+                    TotalFiles     = total,
+                    CopiedFiles    = copied,
+                    SkippedFiles   = ignoredFiles.Count,
+                    CurrentFile    = destRelative,
+                    BytesCopied    = bytesCopied,
+                    TotalBytes     = totalBytes,
+                    SpeedMBps      = speedMBps,
+                    FilesPerSecond = filesPerSec
                 });
             }
 
@@ -388,7 +411,12 @@ namespace ModelCopier.Services
             }
 
             int totalToCopy = filesToCopy.Count;
+            long totalBytes = filesToCopy.Sum(x => new FileInfo(x.Source).Length);
             int copied = 0;
+            long bytesCopied = 0;
+            long lastSampleBytes = 0;
+            double lastSampleTime = 0;
+            double smoothedMBps = 0;
 
             Directory.CreateDirectory(targetDir);
 
@@ -401,6 +429,7 @@ namespace ModelCopier.Services
                     Directory.CreateDirectory(destDir);
 
                 var srcInfo = new FileInfo(item.Source);
+                long fileSize = srcInfo.Exists ? srcInfo.Length : 0;
                 string src = item.Source;
                 string dst = item.Dest;
 
@@ -411,12 +440,20 @@ namespace ModelCopier.Services
                 }, cancellationToken);
 
                 copied++;
+                bytesCopied += fileSize;
+                var (speedMBps, filesPerSec) = UpdateSpeedSample(
+                    sw, bytesCopied, copied, ref lastSampleBytes, ref lastSampleTime, ref smoothedMBps);
+
                 progress?.Report(new BackupProgress
                 {
-                    TotalFiles   = totalToCopy,
-                    CopiedFiles  = copied,
-                    SkippedFiles = ignoredFiles.Count,
-                    CurrentFile  = item.DestRelative
+                    TotalFiles     = totalToCopy,
+                    CopiedFiles    = copied,
+                    SkippedFiles   = ignoredFiles.Count,
+                    CurrentFile    = item.DestRelative,
+                    BytesCopied    = bytesCopied,
+                    TotalBytes     = totalBytes,
+                    SpeedMBps      = speedMBps,
+                    FilesPerSecond = filesPerSec
                 });
             }
 
@@ -659,17 +696,98 @@ namespace ModelCopier.Services
             return $"{d:0.##} {suffixes[i]}";
         }
 
-        /// <summary>Finds installed TeklaStructures.exe binaries on the machine.</summary>
+        /// <summary>Result of attempting to launch a model in its matching Tekla Structures version.</summary>
+        public sealed record TeklaLaunchResult(
+            bool Success,
+            string? ModelVersion,
+            string? LaunchedExePath,
+            bool MissingRequiredVersion,
+            string? ErrorMessage);
+
+        /// <summary>
+        /// Reads the required Tekla Structures version from TeklaStructuresModel.xml in the model folder.
+        /// Checks &lt;ProductVersion&gt;, &lt;Version&gt;, and related tags/attributes.
+        /// </summary>
+        public static string? GetModelTeklaVersion(string modelPath)
+        {
+            if (string.IsNullOrWhiteSpace(modelPath) || !Directory.Exists(modelPath))
+                return null;
+
+            string xmlPath = Path.Combine(modelPath, "TeklaStructuresModel.xml");
+            if (!File.Exists(xmlPath))
+                return null;
+
+            try
+            {
+                var doc = XDocument.Load(xmlPath);
+                if (doc.Root == null) return null;
+
+                string[] preferredTags = { "ProductVersion", "Version", "TeklaVersion", "TeklaStructuresVersion", "SavedVersion" };
+                foreach (var tag in preferredTags)
+                {
+                    var elem = doc.Descendants()
+                                  .FirstOrDefault(e => e.Name.LocalName.Equals(tag, StringComparison.OrdinalIgnoreCase)
+                                                       && !string.IsNullOrWhiteSpace(e.Value));
+                    if (elem != null)
+                        return elem.Value.Trim();
+                }
+
+                foreach (var attrName in preferredTags)
+                {
+                    var attr = doc.Descendants()
+                                  .SelectMany(e => e.Attributes())
+                                  .FirstOrDefault(a => a.Name.LocalName.Equals(attrName, StringComparison.OrdinalIgnoreCase)
+                                                       && !string.IsNullOrWhiteSpace(a.Value));
+                    if (attr != null)
+                        return attr.Value.Trim();
+                }
+            }
+            catch
+            {
+                // Ignore malformed XML and fall back safely
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Normalizes a Tekla version string (e.g. "2024.0.1234", "2023.0 SP2", "2019i")
+        /// to its core release key ("2024.0", "2023.0", "2019i").
+        /// </summary>
+        public static string NormalizeTeklaVersionKey(string versionString)
+        {
+            if (string.IsNullOrWhiteSpace(versionString))
+                return string.Empty;
+
+            var match = Regex.Match(versionString.Trim(), @"(\d+(?:\.\d+)?i?)", RegexOptions.IgnoreCase);
+            return match.Success ? match.Groups[1].Value : versionString.Trim();
+        }
+
+        /// <summary>Finds installed TeklaStructures.exe binaries on the machine (standard folders + registry).</summary>
         public static List<string> FindTeklaInstallations()
         {
             var found = new List<string>();
-            string[] searchBases = {
+            var searchBases = new List<string>
+            {
                 @"C:\Program Files\Trimble\Tekla Structures",
                 @"C:\Program Files\Tekla Structures",
                 @"C:\TeklaStructures"
             };
 
-            foreach (var b in searchBases)
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            if (!string.IsNullOrWhiteSpace(pf))
+            {
+                searchBases.Add(Path.Combine(pf, "Trimble", "Tekla Structures"));
+                searchBases.Add(Path.Combine(pf, "Tekla Structures"));
+            }
+            if (!string.IsNullOrWhiteSpace(pf86))
+            {
+                searchBases.Add(Path.Combine(pf86, "Trimble", "Tekla Structures"));
+                searchBases.Add(Path.Combine(pf86, "Tekla Structures"));
+            }
+
+            foreach (var b in searchBases.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 if (Directory.Exists(b))
                 {
@@ -682,41 +800,245 @@ namespace ModelCopier.Services
                 }
             }
 
-            return found.Distinct().OrderByDescending(p => p).ToList();
+            // Also inspect Windows Registry for custom install locations (e.g. non-C: drives)
+            FindTeklaFromRegistry(Registry.LocalMachine, @"SOFTWARE\Trimble\Tekla Structures", found);
+            FindTeklaFromRegistry(Registry.LocalMachine, @"SOFTWARE\Tekla\Structures", found);
+            FindTeklaFromRegistry(Registry.CurrentUser, @"SOFTWARE\Trimble\Tekla Structures", found);
+
+            return found
+                .Where(File.Exists)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(p => p)
+                .ToList();
         }
 
-        /// <summary>Launches a model folder directly in Tekla Structures.</summary>
-        public static bool LaunchInTekla(string modelPath, string? customTeklaExe = null)
+        private static void FindTeklaFromRegistry(RegistryKey root, string subKeyPath, List<string> found)
         {
-            if (!Directory.Exists(modelPath)) return false;
-
-            string? exePath = customTeklaExe;
-            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+            try
             {
-                var installed = FindTeklaInstallations();
-                exePath = installed.FirstOrDefault();
+                using var baseKey = root.OpenSubKey(subKeyPath);
+                if (baseKey == null) return;
+
+                foreach (var verName in baseKey.GetSubKeyNames())
+                {
+                    using var verKey = baseKey.OpenSubKey(verName);
+                    if (verKey == null) continue;
+
+                    CollectTeklaExeFromKey(verKey, found);
+                    using var setupKey = verKey.OpenSubKey("setup");
+                    if (setupKey != null)
+                        CollectTeklaExeFromKey(setupKey, found);
+                }
+            }
+            catch { }
+        }
+
+        private static void CollectTeklaExeFromKey(RegistryKey key, List<string> found)
+        {
+            string[] dirValueNames = { "MainDir", "InstallDir", "BinDir", "TS_BIN", "InstallPath" };
+            foreach (var valName in dirValueNames)
+            {
+                if (key.GetValue(valName) is string dir && !string.IsNullOrWhiteSpace(dir))
+                {
+                    string[] candidates =
+                    {
+                        Path.Combine(dir, "TeklaStructures.exe"),
+                        Path.Combine(dir, "bin", "TeklaStructures.exe"),
+                        Path.Combine(dir, "nt", "bin", "TeklaStructures.exe")
+                    };
+                    foreach (var c in candidates)
+                    {
+                        if (File.Exists(c))
+                            found.Add(c);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Selects the installed TeklaStructures.exe matching the specified version string.
+        /// Checks saved version overrides first, then scores folder names and FileVersionInfo.
+        /// </summary>
+        public static string? FindMatchingTeklaExecutable(
+            string requiredVersion,
+            IEnumerable<string> candidates,
+            IDictionary<string, string>? savedVersionPaths = null)
+        {
+            string normalizedTarget = NormalizeTeklaVersionKey(requiredVersion);
+            if (string.IsNullOrWhiteSpace(normalizedTarget))
+                return null;
+
+            if (savedVersionPaths != null)
+            {
+                if (savedVersionPaths.TryGetValue(requiredVersion, out string? exactSaved) && File.Exists(exactSaved))
+                    return exactSaved;
+                if (savedVersionPaths.TryGetValue(normalizedTarget, out string? normSaved) && File.Exists(normSaved))
+                    return normSaved;
             }
 
-            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
-                return false;
+            string? bestPath = null;
+            int bestScore = 0;
+
+            foreach (var exe in candidates)
+            {
+                if (!File.Exists(exe)) continue;
+                int score = ScoreExeVersionMatch(exe, requiredVersion, normalizedTarget);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestPath = exe;
+                }
+            }
+
+            return bestScore > 0 ? bestPath : null;
+        }
+
+        private static int ScoreExeVersionMatch(string exePath, string requiredVersion, string normalizedTarget)
+        {
+            // Collect candidate version strings from directory segments and FileVersionInfo
+            var signals = new List<string>();
+            try
+            {
+                var segments = exePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                signals.AddRange(segments);
+            }
+            catch { }
 
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                var fvi = FileVersionInfo.GetVersionInfo(exePath);
+                if (!string.IsNullOrWhiteSpace(fvi.ProductVersion)) signals.Add(fvi.ProductVersion);
+                if (!string.IsNullOrWhiteSpace(fvi.FileVersion)) signals.Add(fvi.FileVersion);
+            }
+            catch { }
+
+            int maxScore = 0;
+            bool targetHasDot = normalizedTarget.Contains('.');
+            string targetMajorWithI = normalizedTarget.Split('.')[0]; // e.g. "2024" or "2019i"
+
+            foreach (var sig in signals)
+            {
+                if (sig.Equals(requiredVersion, StringComparison.OrdinalIgnoreCase))
+                    maxScore = Math.Max(maxScore, 100);
+
+                string normSig = NormalizeTeklaVersionKey(sig);
+                if (string.IsNullOrWhiteSpace(normSig)) continue;
+
+                if (normSig.Equals(normalizedTarget, StringComparison.OrdinalIgnoreCase))
+                {
+                    maxScore = Math.Max(maxScore, 90);
+                    continue;
+                }
+
+                // e.g., model says "2024" and folder says "2024.0" (or vice versa), but never match "2019" with "2019i"
+                if (!targetHasDot && normSig.Equals(targetMajorWithI + ".0", StringComparison.OrdinalIgnoreCase))
+                    maxScore = Math.Max(maxScore, 75);
+                else if (targetHasDot && normalizedTarget.EndsWith(".0", StringComparison.OrdinalIgnoreCase)
+                         && normSig.Equals(targetMajorWithI, StringComparison.OrdinalIgnoreCase))
+                    maxScore = Math.Max(maxScore, 70);
+            }
+
+            return maxScore;
+        }
+
+        /// <summary>
+        /// Launches a model folder in the exact Tekla Structures version specified by TeklaStructuresModel.xml.
+        /// If TeklaStructuresModel.xml specifies a version that is not installed/configured, fails safely
+        /// with MissingRequiredVersion = true instead of opening in a mismatched Tekla version.
+        /// </summary>
+        public static TeklaLaunchResult LaunchInTekla(
+            string modelPath,
+            string? customTeklaExe = null,
+            IDictionary<string, string>? savedVersionPaths = null)
+        {
+            if (!Directory.Exists(modelPath))
+                return new TeklaLaunchResult(false, null, null, false, $"Model directory does not exist:\n{modelPath}");
+
+            string? modelVersion = GetModelTeklaVersion(modelPath);
+            var installed = FindTeklaInstallations();
+
+            if (!string.IsNullOrWhiteSpace(customTeklaExe) && File.Exists(customTeklaExe)
+                && !installed.Contains(customTeklaExe, StringComparer.OrdinalIgnoreCase))
+            {
+                installed.Add(customTeklaExe);
+            }
+
+            string? exePath;
+            if (!string.IsNullOrWhiteSpace(modelVersion))
+            {
+                exePath = FindMatchingTeklaExecutable(modelVersion, installed, savedVersionPaths);
+                if (string.IsNullOrWhiteSpace(exePath))
+                {
+                    return new TeklaLaunchResult(
+                        Success: false,
+                        ModelVersion: modelVersion,
+                        LaunchedExePath: null,
+                        MissingRequiredVersion: true,
+                        ErrorMessage: $"Tekla Structures version '{modelVersion}' (from TeklaStructuresModel.xml) was not found on this machine.");
+                }
+            }
+            else
+            {
+                exePath = (!string.IsNullOrWhiteSpace(customTeklaExe) && File.Exists(customTeklaExe))
+                    ? customTeklaExe
+                    : installed.FirstOrDefault();
+
+                if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+                {
+                    return new TeklaLaunchResult(
+                        Success: false,
+                        ModelVersion: null,
+                        LaunchedExePath: null,
+                        MissingRequiredVersion: false,
+                        ErrorMessage: "TeklaStructures.exe could not be detected automatically.");
+                }
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
                 {
                     FileName = exePath,
                     Arguments = $"\"{modelPath}\"",
                     UseShellExecute = true
                 });
-                return true;
+                return new TeklaLaunchResult(true, modelVersion, exePath, false, null);
             }
-            catch
+            catch (Exception ex)
             {
-                return false;
+                return new TeklaLaunchResult(false, modelVersion, exePath, false, ex.Message);
             }
         }
 
         // ── Helpers ──────────────────────────────────────────────────────
+
+        private static (double SpeedMBps, double FilesPerSecond) UpdateSpeedSample(
+            Stopwatch sw,
+            long bytesCopied,
+            int copiedFiles,
+            ref long lastSampleBytes,
+            ref double lastSampleTimeSec,
+            ref double smoothedMBps)
+        {
+            double elapsedSec = Math.Max(0.005, sw.Elapsed.TotalSeconds);
+            double overallMBps = bytesCopied / (1024.0 * 1024.0) / elapsedSec;
+            double dt = elapsedSec - lastSampleTimeSec;
+
+            if (dt >= 0.12)
+            {
+                double instantMBps = (bytesCopied - lastSampleBytes) / (1024.0 * 1024.0) / dt;
+                smoothedMBps = smoothedMBps <= 0.01 ? instantMBps : (smoothedMBps * 0.55) + (instantMBps * 0.45);
+                lastSampleBytes = bytesCopied;
+                lastSampleTimeSec = elapsedSec;
+            }
+            else if (smoothedMBps <= 0.01)
+            {
+                smoothedMBps = overallMBps;
+            }
+
+            double filesPerSec = copiedFiles / elapsedSec;
+            return (Math.Max(0.0, smoothedMBps), Math.Max(0.0, filesPerSec));
+        }
 
         private static bool ShouldIgnoreFile(string filePath, BackupOptions options, out string reason)
         {

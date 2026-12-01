@@ -9,14 +9,23 @@
     <RootNamespace>ModelCopier</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
-    <Version>2.1.0.2104</Version>
-    <AssemblyVersion>2.1.0.2104</AssemblyVersion>
-    <FileVersion>2.1.0.2104</FileVersion>
-    <InformationalVersion>2.1.0 (Build 2104)</InformationalVersion>
+    <BuildStamp>$([System.DateTime]::Now.ToString('yyMMdd.HHmmss'))</BuildStamp>
+    <Version>2.1.0.2105</Version>
+    <AssemblyVersion>2.1.0.2105</AssemblyVersion>
+    <FileVersion>2.1.0.2105</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InformationalVersion>2.1.0 (Build $(BuildStamp))</InformationalVersion>
     <Product>BuildSmith Precision Suite — Tekla Model Copier</Product>
     <Company>M13 Precision Systems</Company>
     <Description>High-precision dual-target replication and backup manager for Tekla Structures models.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildStamp</_Parameter1>
+      <_Parameter2>$(BuildStamp)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Resources\app.ico" />

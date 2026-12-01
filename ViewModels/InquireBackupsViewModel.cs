@@ -13,15 +13,19 @@ namespace ModelCopier.ViewModels
     public class InquireBackupsViewModel : ViewModelBase
     {
         private readonly ModelEntry _model;
+        private readonly AppConfig _config;
+        private readonly ConfigService _configService;
         private int _liveFileCount;
         private int _liveSubFolderCount;
         private int _liveBakCount;
         private bool _hasReserveBackups;
         private bool _hasCheckerBackups;
 
-        public InquireBackupsViewModel(ModelEntry model)
+        public InquireBackupsViewModel(ModelEntry model, AppConfig? config = null, ConfigService? configService = null)
         {
             _model = model;
+            _configService = configService ?? new ConfigService();
+            _config = config ?? _configService.Load();
             ModelName = model.Name;
             SourcePath = model.LiveModelPath;
             ReserveTargetPath = model.ReserveTargetPath;
@@ -51,16 +55,11 @@ namespace ModelCopier.ViewModels
                 string? path = param as string ?? SourcePath;
                 if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path))
                 {
-                    bool launched = BackupService.LaunchInTekla(path);
-                    if (!launched)
-                    {
-                        CustomMessageBox.Show(
-                            "Tekla Structures executable was not found automatically.\n" +
-                            "Please ensure Tekla Structures is installed in standard Program Files directory.",
-                            "Tekla Not Found",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
-                    }
+                    MainViewModel.LaunchTeklaWithPrompt(
+                        path,
+                        Path.GetFileName(path),
+                        _config,
+                        _configService);
                 }
             });
 

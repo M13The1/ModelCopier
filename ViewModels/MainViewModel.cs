@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -43,6 +44,10 @@ namespace ModelCopier.ViewModels
         private int          _progressTotal;
         private string       _progressText   = string.Empty;
         private string       _statusMessage  = "Ready";
+        private double       _currentCopySpeedMBps;
+        private double       _peakCopySpeedMBps;
+        private double       _copyFilesPerSecond;
+        private string       _copyTelemetryStatus = "IDLE";
         private CancellationTokenSource? _cts;
 
         // Search & Filter
@@ -184,7 +189,7 @@ namespace ModelCopier.ViewModels
             NextQuote();
 
             // Initialize visual theme
-            _selectedTheme = string.IsNullOrWhiteSpace(_config.CurrentTheme) ? "Dark Precision" : _config.CurrentTheme;
+            _selectedTheme = ThemeService.ResolveThemeName(_config.CurrentTheme);
             ThemeService.ApplyTheme(_selectedTheme);
 
             UpdateDestinationPreview();
@@ -798,6 +803,7 @@ namespace ModelCopier.ViewModels
                     var progress = new Progress<BackupProgress>(p =>
                     {
                         IncrementalStatusText = $"[{model.Name}] Syncing {p.CopiedFiles}/{p.TotalFiles} modified files…";
+                        UpdateCopyTelemetry(p, "SYNCING");
                     });
 
                     DateTime syncTimestamp = DateTime.Now;
@@ -842,6 +848,7 @@ namespace ModelCopier.ViewModels
             }
             finally
             {
+                ResetCopyTelemetryIdle();
                 IsIncrementalBusy = false;
                 if (IsIncrementalSyncRunning)
                 {
@@ -1019,6 +1026,56 @@ namespace ModelCopier.ViewModels
             private set => SetField(ref _progressText, value);
         }
 
+        public double CurrentCopySpeedMBps
+        {
+            get => _currentCopySpeedMBps;
+            private set => SetField(ref _currentCopySpeedMBps, value);
+        }
+
+        public double PeakCopySpeedMBps
+        {
+            get => _peakCopySpeedMBps;
+            private set
+            {
+                if (SetField(ref _peakCopySpeedMBps, value))
+                    OnPropertyChanged(nameof(PeakSpeedDisplay));
+            }
+        }
+
+        public double CopyFilesPerSecond
+        {
+            get => _copyFilesPerSecond;
+            private set
+            {
+                if (SetField(ref _copyFilesPerSecond, value))
+                    OnPropertyChanged(nameof(FilesPerSecDisplay));
+            }
+        }
+
+        public string CopyTelemetryStatus
+        {
+            get => _copyTelemetryStatus;
+            private set => SetField(ref _copyTelemetryStatus, value);
+        }
+
+        public string PeakSpeedDisplay => PeakCopySpeedMBps > 0.05 ? $"{PeakCopySpeedMBps:0.0} MB/s" : "—";
+        public string FilesPerSecDisplay => CopyFilesPerSecond > 0.05 ? $"{CopyFilesPerSecond:0.0} files/s" : "—";
+
+        private void UpdateCopyTelemetry(BackupProgress p, string modeLabel)
+        {
+            CurrentCopySpeedMBps = p.SpeedMBps;
+            CopyFilesPerSecond = p.FilesPerSecond;
+            CopyTelemetryStatus = modeLabel;
+            if (p.SpeedMBps > PeakCopySpeedMBps)
+                PeakCopySpeedMBps = p.SpeedMBps;
+        }
+
+        private void ResetCopyTelemetryIdle()
+        {
+            CurrentCopySpeedMBps = 0.0;
+            CopyTelemetryStatus = "IDLE";
+        }
+
         public string StatusMessage
         {
             get => _statusMessage;
@@ -1034,31 +1091,28 @@ namespace ModelCopier.ViewModels
             }
         }
 
-        public string BuildNumber
+        private string GetBuildStamp()
         {
-            get
-            {
-                var ver = typeof(MainViewModel).Assembly.GetName().Version;
-                int rev = (ver != null && ver.Revision > 0) ? ver.Revision : 2104;
-                return $"Build #{rev}";
-            }
+            var asm = typeof(MainViewModel).Assembly;
+            var meta = asm.GetCustomAttributes<AssemblyMetadataAttribute>()
+                          .FirstOrDefault(a => a.Key == "BuildStamp")?.Value;
+            if (!string.IsNullOrWhiteSpace(meta))
+                return meta;
+
+            var ver = asm.GetName().Version;
+            int rev = (ver != null && ver.Revision > 0) ? ver.Revision : 2105;
+            return rev.ToString();
         }
 
-        public string FullBuildDisplay
-        {
-            get
-            {
-                var ver = typeof(MainViewModel).Assembly.GetName().Version;
-                int rev = (ver != null && ver.Revision > 0) ? ver.Revision : 2104;
-                return ver != null ? $"v{ver.Major}.{ver.Minor}.{ver.Build} • Build {rev}" : "v2.1.0 • Build 2104";
-            }
-        }
+        public string BuildNumber => $"Build #{GetBuildStamp()}";
+
+        public string FullBuildDisplay => $"{AppVersion} • Build {GetBuildStamp()}";
 
         public string WindowTitle => $"BuildSmith Precision Suite — Tekla Model Copier [{FullBuildDisplay}]";
 
         public string RecordsFilePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Records.txt");
 
-        // ── Visual Theming (Day Mode, Dark Precision, Cyberpunk, Nordic, Emerald) ─
+        // ── Visual Theming (Core + Top WPF-Inspired Themes) ──────────────
 
         private string _selectedTheme = "Dark Precision";
         public IReadOnlyList<string> AvailableThemes => ThemeService.AvailableThemes;
@@ -1068,12 +1122,13 @@ namespace ModelCopier.ViewModels
             get => _selectedTheme;
             set
             {
-                if (SetField(ref _selectedTheme, value))
+                string resolved = ThemeService.ResolveThemeName(value);
+                if (SetField(ref _selectedTheme, resolved))
                 {
-                    ThemeService.ApplyTheme(value);
-                    _config.CurrentTheme = value;
+                    ThemeService.ApplyTheme(resolved);
+                    _config.CurrentTheme = resolved;
                     _configService.Save(_config);
-                    StatusMessage = $"Visual theme changed to {value}.";
+                    StatusMessage = $"Visual theme changed to {resolved}.";
                 }
             }
         }
@@ -1168,7 +1223,7 @@ namespace ModelCopier.ViewModels
         private void ExecuteInquireBackups()
         {
             if (SelectedModel == null) return;
-            var vm = new InquireBackupsViewModel(SelectedModel);
+            var vm = new InquireBackupsViewModel(SelectedModel, _config, _configService);
             var dialog = new InquireBackupsDialog(vm) { Owner = Application.Current.MainWindow };
             dialog.ShowDialog();
         }
@@ -1186,35 +1241,81 @@ namespace ModelCopier.ViewModels
                 return;
             }
 
-            bool launched = BackupService.LaunchInTekla(SelectedModel.LiveModelPath, _config.TeklaStructuresExePath);
-            if (!launched)
-            {
-                var prompt = CustomMessageBox.Show(
-                    "TeklaStructures.exe could not be detected automatically.\n\n" +
-                    "Would you like to browse and locate TeklaStructures.exe manually?",
-                    "Tekla Not Found",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-                if (prompt == MessageBoxResult.Yes)
+            LaunchTeklaWithPrompt(
+                SelectedModel.LiveModelPath,
+                SelectedModel.Name,
+                _config,
+                _configService,
+                (versionLabel, _) =>
                 {
-                    var dlg = new OpenFileDialog
-                    {
-                        Title = "Locate TeklaStructures.exe",
-                        Filter = "TeklaStructures (TeklaStructures.exe)|TeklaStructures.exe|All Executables (*.exe)|*.exe"
-                    };
-                    if (dlg.ShowDialog() == true)
-                    {
-                        _config.TeklaStructuresExePath = dlg.FileName;
-                        _configService.Save(_config);
-                        BackupService.LaunchInTekla(SelectedModel.LiveModelPath, _config.TeklaStructuresExePath);
-                        ShowToast("Tekla Configured", $"Saved Tekla executable path:\n{dlg.FileName}");
-                    }
-                }
-            }
-            else
+                    string verSuffix = string.IsNullOrWhiteSpace(versionLabel) ? string.Empty : $" {versionLabel}";
+                    ShowToast("Tekla Launched", $"Opening '{SelectedModel.Name}' in Tekla Structures{verSuffix}…");
+                });
+        }
+
+        /// <summary>
+        /// Launches a Tekla model using the version declared in TeklaStructuresModel.xml,
+        /// prompting the user to browse for the specific version executable if not auto-detected.
+        /// </summary>
+        internal static void LaunchTeklaWithPrompt(
+            string modelPath,
+            string displayName,
+            AppConfig config,
+            ConfigService configService,
+            Action<string?, string>? onLaunched = null)
+        {
+            var result = BackupService.LaunchInTekla(modelPath, config.TeklaStructuresExePath, config.TeklaVersionPaths);
+            if (result.Success)
             {
-                ShowToast("Tekla Launched", $"Opening '{SelectedModel.Name}' in Tekla Structures…");
+                onLaunched?.Invoke(result.ModelVersion, result.LaunchedExePath ?? string.Empty);
+                return;
+            }
+
+            string promptMessage = result.MissingRequiredVersion && !string.IsNullOrWhiteSpace(result.ModelVersion)
+                ? $"This model requires Tekla Structures version {result.ModelVersion} (specified in TeklaStructuresModel.xml), which was not detected automatically.\n\n" +
+                  $"Would you like to browse and locate TeklaStructures.exe for version {result.ModelVersion}?"
+                : "TeklaStructures.exe could not be detected automatically.\n\n" +
+                  "Would you like to browse and locate TeklaStructures.exe manually?";
+
+            string promptTitle = result.MissingRequiredVersion && !string.IsNullOrWhiteSpace(result.ModelVersion)
+                ? $"Tekla {result.ModelVersion} Not Found"
+                : "Tekla Not Found";
+
+            var prompt = CustomMessageBox.Show(
+                promptMessage,
+                promptTitle,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (prompt != MessageBoxResult.Yes) return;
+
+            var dlg = new OpenFileDialog
+            {
+                Title = !string.IsNullOrWhiteSpace(result.ModelVersion)
+                    ? $"Locate TeklaStructures.exe (Version {result.ModelVersion})"
+                    : "Locate TeklaStructures.exe",
+                Filter = "TeklaStructures (TeklaStructures.exe)|TeklaStructures.exe|All Executables (*.exe)|*.exe"
+            };
+
+            if (dlg.ShowDialog() == true)
+            {
+                if (!string.IsNullOrWhiteSpace(result.ModelVersion))
+                {
+                    config.TeklaVersionPaths ??= new Dictionary<string, string>();
+                    string normKey = BackupService.NormalizeTeklaVersionKey(result.ModelVersion);
+                    config.TeklaVersionPaths[result.ModelVersion] = dlg.FileName;
+                    if (!string.IsNullOrWhiteSpace(normKey))
+                        config.TeklaVersionPaths[normKey] = dlg.FileName;
+                }
+                else
+                {
+                    config.TeklaStructuresExePath = dlg.FileName;
+                }
+
+                configService.Save(config);
+                var retry = BackupService.LaunchInTekla(modelPath, config.TeklaStructuresExePath, config.TeklaVersionPaths);
+                if (retry.Success)
+                    onLaunched?.Invoke(retry.ModelVersion, retry.LaunchedExePath ?? dlg.FileName);
             }
         }
 
@@ -1623,6 +1724,9 @@ namespace ModelCopier.ViewModels
             ProgressPercentage = 0;
             ProgressCopied     = 0;
             ProgressTotal      = 0;
+            PeakCopySpeedMBps  = 0;
+            CopyFilesPerSecond = 0;
+            CopyTelemetryStatus = "PREPARING";
             ProgressText       = "Preparing backup files…";
 
             _cts = new CancellationTokenSource();
@@ -1634,6 +1738,7 @@ namespace ModelCopier.ViewModels
                 ProgressCopied     = p.CopiedFiles;
                 ProgressTotal      = p.TotalFiles;
                 ProgressText       = $"Copying {p.CopiedFiles} / {p.TotalFiles}: {p.CurrentFile}  ({p.SkippedFiles} skipped)";
+                UpdateCopyTelemetry(p, "REPLICATING");
             });
 
             int totalCopied  = 0;
@@ -1722,6 +1827,7 @@ namespace ModelCopier.ViewModels
             }
             finally
             {
+                ResetCopyTelemetryIdle();
                 IsBusy = false;
                 _cts?.Dispose();
                 _cts = null;

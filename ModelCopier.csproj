@@ -10,9 +10,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <BuildStamp>$([System.DateTime]::Now.ToString('yyMMdd.HHmmss'))</BuildStamp>
-    <Version>2.1.0.2105</Version>
-    <AssemblyVersion>2.1.0.2105</AssemblyVersion>
-    <FileVersion>2.1.0.2105</FileVersion>
+    <Version>2.1.0.2109</Version>
+    <AssemblyVersion>2.1.0.2109</AssemblyVersion>
+    <FileVersion>2.1.0.2109</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <InformationalVersion>2.1.0 (Build $(BuildStamp))</InformationalVersion>
     <Product>BuildSmith Precision Suite — Tekla Model Copier</Product>

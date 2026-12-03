@@ -5,8 +5,9 @@
         xmlns:ctrl="clr-namespace:ModelCopier.Controls"
         Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Resources/app.ico"
-        Width="1440" Height="880"
-        MinWidth="1120" MinHeight="640"
+        Width="1380" Height="840"
+        MinWidth="1220" MinHeight="710"
+        WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource AppFontFamily}"
         Background="{DynamicResource AppBgBrush}"
@@ -26,10 +27,9 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="52"/>   <!-- 0: Top Brand Navigation Bar -->
-            <RowDefinition Height="Auto"/> <!-- 1: Sub-Header Hero Banner   -->
-            <RowDefinition Height="*"/>    <!-- 2: Main Workspace Grid       -->
-            <RowDefinition Height="Auto"/> <!-- 3: Progress Bar              -->
-            <RowDefinition Height="Auto"/> <!-- 4: Expanded Quotes & Status Footer -->
+            <RowDefinition Height="*"/>    <!-- 1: Main Split Workspace (Left: Banner + Registry | Right: Full-Height Side Panel) -->
+            <RowDefinition Height="Auto"/> <!-- 2: Progress Bar              -->
+            <RowDefinition Height="Auto"/> <!-- 3: Expanded Quotes & Status Footer -->
         </Grid.RowDefinitions>
 
         <!-- ═══════════════════════════════════════════════════════════════
@@ -47,51 +47,49 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Brand Logo (Neumorphic Isometric Cube Badge + BuildSmith) -->
+                <!-- Brand Logo (Captain's Vibranium Star Shield Crest + BuildSmith) -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="34" Height="34"
-                            CornerRadius="10"
+                            CornerRadius="{DynamicResource ButtonCornerRadius}"
                             Background="{DynamicResource NeumorphicSunkenBrush}"
-                            BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
+                            BorderBrush="{DynamicResource AccentCyanBrush}"
                             BorderThickness="1.2"
                             Margin="0,0,10,0">
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="315" Color="#020408" Opacity="0.7"/>
+                            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#00F0FF" Opacity="0.55"/>
                         </Border.Effect>
-                        <!-- Stylized Geometric Cube Graphic -->
-                        <Canvas Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <!-- Top Facet -->
-                            <Polygon Points="10,2 18,6 10,10 2,6" Fill="#00F0FF" Opacity="0.95"/>
-                            <!-- Left Facet -->
-                            <Polygon Points="2,6 10,10 10,18 2,14" Fill="#00B4D8" Opacity="0.8"/>
-                            <!-- Right Facet -->
-                            <Polygon Points="10,10 18,6 18,14 10,18" Fill="#1D4ED8" Opacity="0.9"/>
-                        </Canvas>
+                        <Image Source="{StaticResource HeroShieldIcon}" Width="24" Height="24"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Style="{StaticResource HeroIconImageStyle}"/>
                     </Border>
 
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="BuildSmith"
-                                    FontSize="17" FontWeight="ExtraBold"
-                                    Foreground="{DynamicResource AccentTealBrush}"/>
+                        <TextBlock Text="BUILDSMITH"
+                                   FontFamily="{DynamicResource DisplayFontFamily}"
+                                   FontSize="17" FontWeight="ExtraBold"
+                                   Foreground="{DynamicResource AccentTealBrush}"/>
                         <TextBlock Text="PRECISION SUITE • M13 STUDIO"
-                                    FontSize="8.5" FontWeight="Bold"
-                                    Foreground="{DynamicResource PrimaryLightBrush}"
-                                    Margin="0,-1,0,0"/>
+                                   FontSize="8.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryLightBrush}"
+                                   Margin="0,-1,0,0"/>
                     </StackPanel>
 
-                    <!-- Build Version Badge (Neumorphic Sunken Capsule) -->
+                    <!-- Build Version Badge (Angular Class Badge) -->
                     <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                            CornerRadius="8"
+                            CornerRadius="{DynamicResource PillCornerRadius}"
                             Padding="8,3"
                             Margin="10,0,0,0"
                             VerticalAlignment="Center">
-                        <TextBlock Text="{Binding FullBuildDisplay}"
-                                   FontSize="10" FontWeight="Bold"
-                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding FullBuildDisplay}"
+                                       FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentCyanBrush}"/>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
-                <!-- Navigation Pills (Scaled DownOnly inside * column so they never overlap left/right badges) -->
+                <!-- Utility Pills (Records & Config) -->
                 <Viewbox Grid.Column="1"
                          StretchDirection="DownOnly"
                          Stretch="Uniform"
@@ -99,33 +97,27 @@
                          VerticalAlignment="Center"
                          Margin="10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="🎮  Models"
+                        <Button Command="{Binding OpenRecordsFileCommand}"
                                 Style="{DynamicResource InactiveNavPillStyle}"
-                                Padding="10,5"
-                                Margin="0,0,4,0"/>
-                        <Button Content="⚡  Replication"
-                                Style="{DynamicResource ActiveNavPillStyle}"
                                 Padding="12,5"
-                                Margin="0,0,4,0"/>
-                        <Button Content="📁  Backups"
-                                Command="{Binding InquireBackupsCommand}"
+                                Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Batman Bat Emblem -->
+                                <Image Source="{StaticResource HeroBatLogoIcon}" Width="18" Height="14"
+                                       Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                <TextBlock Text="RECORDS" FontFamily="{DynamicResource DisplayFontFamily}" FontWeight="Bold" FontSize="11"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding OpenConfigFileCommand}"
                                 Style="{DynamicResource InactiveNavPillStyle}"
-                                Padding="10,5"
-                                Margin="0,0,4,0"/>
-                        <Button Content="📊  Integrity"
-                                Command="{Binding InquireBackupsCommand}"
-                                Style="{DynamicResource InactiveNavPillStyle}"
-                                Padding="10,5"
-                                Margin="0,0,4,0"/>
-                        <Button Content="📜  Records"
-                                Command="{Binding OpenRecordsFileCommand}"
-                                Style="{DynamicResource InactiveNavPillStyle}"
-                                Padding="10,5"
-                                Margin="0,0,4,0"/>
-                        <Button Content="⚙  Config"
-                                Command="{Binding OpenConfigFileCommand}"
-                                Style="{DynamicResource InactiveNavPillStyle}"
-                                Padding="10,5"/>
+                                Padding="12,5">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Spider-Man Web Icon -->
+                                <Image Source="{StaticResource HeroSpiderWebIcon}" Width="15" Height="15"
+                                       Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                <TextBlock Text="CONFIG" FontFamily="{DynamicResource DisplayFontFamily}" FontWeight="Bold" FontSize="11"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Viewbox>
 
@@ -133,14 +125,14 @@
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
-                    <!-- Network Config Selector / Status (Neumorphic Sunken Capsule) -->
+                    <!-- Network Config Class Badge -->
                     <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                            CornerRadius="10"
+                            CornerRadius="{DynamicResource PillCornerRadius}"
                             Padding="8,4"
                             Margin="0,0,8,0"
                             VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="🌐 " FontSize="11" VerticalAlignment="Center"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBlueBrush}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding ConfigLocationBadge}"
                                        FontSize="10" FontWeight="Bold"
                                        Foreground="{DynamicResource PrimaryLightBrush}"
@@ -165,32 +157,35 @@
 
                     <!-- Visual Theme Selector -->
                     <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                            CornerRadius="10"
+                            CornerRadius="{DynamicResource PillCornerRadius}"
                             Padding="7,3"
                             Margin="0,0,8,0"
                             VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="🎨 " FontSize="11" VerticalAlignment="Center"/>
+                            <Image Source="{StaticResource HeroArcReactorIcon}" Width="14" Height="14"
+                                   Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
                             <ComboBox ItemsSource="{Binding AvailableThemes}"
                                       SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                                      Width="140" FontSize="11" FontWeight="SemiBold"
+                                      Width="145" FontSize="11" FontWeight="SemiBold"
                                       Background="Transparent" BorderThickness="0"
                                       VerticalAlignment="Center"
                                       ToolTip="Switch visual theme"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Replication Engine Badge (Neumorphic Extruded Pill) -->
+                    <!-- Replication Engine Class Badge -->
                     <Border Background="{DynamicResource NeumorphicButtonBrush}"
                             BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
                             BorderThickness="{DynamicResource ButtonStrokeThickness}"
-                            CornerRadius="14"
+                            CornerRadius="{DynamicResource PillCornerRadius}"
                             Padding="10,5"
                             VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⬡ " FontSize="10" Foreground="{DynamicResource AccentCyanBrush}"/>
-                            <TextBlock Text="Tekla Engine"
-                                       FontSize="11" FontWeight="SemiBold"
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{StaticResource HeroShieldIcon}" Width="14" Height="14"
+                                   Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
+                            <TextBlock Text="TEKLA ENGINE"
+                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                       FontSize="10.5" FontWeight="Bold"
                                        Foreground="{DynamicResource PrimaryLightBrush}"/>
                         </StackPanel>
                     </Border>
@@ -199,206 +194,218 @@
         </Border>
 
         <!-- ═══════════════════════════════════════════════════════════════
-             ROW 1: SUB-HEADER HERO BANNER
+             ROW 1: MAIN WORKSPACE GRID
+             Left Column: Hero Banner + Automation Controls + Registry
+             Right Column: Full-Height Side Panel (Top to Bottom)
         ════════════════════════════════════════════════════════════════ -->
-        <Border Grid.Row="1"
-                Background="{DynamicResource AppBgBrush}"
-                BorderBrush="{DynamicResource BorderColorBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="22,12,22,12">
-            <StackPanel>
-                <!-- Title & Description Row -->
-                <Grid Margin="0,0,0,2">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Glowing Target Icon (Neumorphic Extruded Circle with Glowing Ring) -->
-                    <Border Grid.Column="0"
-                            Width="32" Height="32"
-                            CornerRadius="16"
-                            Background="{DynamicResource NeumorphicButtonBrush}"
-                            BorderBrush="{DynamicResource AccentCyanBrush}"
-                            BorderThickness="1.8"
-                            Margin="0,2,12,0"
-                            VerticalAlignment="Top">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="10" ShadowDepth="2" Color="#00F0FF" Opacity="0.4"/>
-                        </Border.Effect>
-                        <Ellipse Width="10" Height="10"
-                                 Fill="{DynamicResource AccentCyanBrush}"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center"/>
-                    </Border>
-
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="Tekla Model Replication &amp; Dual-Backup Manager"
-                                   FontSize="22" FontWeight="Bold"
-                                   Foreground="{DynamicResource AccentCyanBrush}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="High-precision dual-target replication for Tekla Structures models. Automated incremental sync with directory integrity validation."
-                                   FontSize="12"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
-                                   Margin="0,4,0,1"/>
-                        <TextBlock Text="Seamless Reserve (Type 1) safety mirroring and Checker (Type 2) verification sync."
-                                   FontSize="11"
-                                   Foreground="{DynamicResource MutedTextBrush}"/>
-                    </StackPanel>
-                </Grid>
-
-                <!-- Quick Presets Row -->
-                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="✨ " FontSize="12" Foreground="#FBBF24"/>
-                        <TextBlock Text="Quick Presets:"
-                                   FontSize="11" FontWeight="SemiBold"
-                                   Foreground="#FBBF24"/>
-                    </StackPanel>
-
-                    <Button Content="Dual Sync (Reserve &amp; Checker)"
-                            Command="{Binding SelectDualBackupCommand}"
-                            Style="{DynamicResource PillPresetButtonStyle}"
-                            Margin="0,0,8,0"/>
-
-                    <Button Content="Reserve Only (Type 1)"
-                            Command="{Binding SelectReserveOnlyCommand}"
-                            Style="{DynamicResource PillPresetButtonStyle}"
-                            Margin="0,0,8,0"/>
-
-                    <Button Content="Checker Only (Type 2)"
-                            Command="{Binding SelectCheckerOnlyCommand}"
-                            Style="{DynamicResource PillPresetButtonStyle}"/>
-                </StackPanel>
-
-                <!-- ── COMMON AUTOMATION SERVICES BAR (NEUMORPHIC CARD) ── -->
-                <Border Style="{DynamicResource NeumorphicCardBorderStyle}"
-                        CornerRadius="12"
-                        Padding="16,10"
-                        Margin="0,12,0,0">
-                    <StackPanel>
-                        <!-- Row 1: Auto-Scheduled Backup -->
-                        <DockPanel LastChildFill="False">
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="⏱" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <CheckBox Content="Enable Auto-Scheduled Backup"
-                                          IsChecked="{Binding IsAutoBackupEnabled, Mode=TwoWay}"
-                                          FontSize="11" FontWeight="SemiBold"
-                                          Foreground="{DynamicResource PrimaryLightBrush}"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,16,0"
-                                          ToolTip="Automatically triggers full backup at set intervals for all models with [Auto] ticked in registry"/>
-
-                                <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox ItemsSource="{Binding AvailableIntervals}"
-                                          SelectedItem="{Binding AutoBackupIntervalMinutes, Mode=TwoWay}"
-                                          ItemStringFormat="{}{0} min"
-                                          Width="86" Height="26"
-                                          FontSize="11"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,12,0"/>
-
-                                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                                        CornerRadius="12"
-                                        Padding="10,3"
-                                        VerticalAlignment="Center"
-                                        Margin="0,0,14,0">
-                                    <TextBlock Text="{Binding NextAutoBackupText}"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentCyanBrush}"/>
-                                </Border>
-
-                                <CheckBox Content="Sound chime on finish"
-                                          IsChecked="{Binding PlaySoundOnCompletion, Mode=TwoWay}"
-                                          FontSize="10"
-                                          Foreground="{DynamicResource SecondaryTextBrush}"
-                                          VerticalAlignment="Center"
-                                          ToolTip="Sound notification chime when scheduled backup completes"/>
-                            </StackPanel>
-
-                            <TextBlock DockPanel.Dock="Right"
-                                       Text="Only models with [Auto] ticked in registry will be executed"
-                                       FontSize="10"
-                                       Foreground="{DynamicResource MutedTextBrush}"
-                                       VerticalAlignment="Center"/>
-                        </DockPanel>
-
-                        <!-- Subtle Row Divider -->
-                        <Separator Margin="0,8" Background="{DynamicResource BorderColorBrush}" Opacity="0.4"/>
-
-                        <!-- Row 2: Live Incremental Backup -->
-                        <DockPanel LastChildFill="False">
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="⚡" FontSize="14" Foreground="{DynamicResource AccentTealBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <CheckBox Content="Enable Live Incremental Backup"
-                                          IsChecked="{Binding IsIncrementalSyncEnabled, Mode=TwoWay}"
-                                          FontSize="11" FontWeight="SemiBold"
-                                          Foreground="{DynamicResource PrimaryLightBrush}"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,16,0"
-                                          ToolTip="Automatically synchronizes modified files at set intervals during this session for models with [Incr] ticked in registry"/>
-
-                                <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <ComboBox ItemsSource="{Binding AvailableIncrementalIntervals}"
-                                          SelectedItem="{Binding IncrementalIntervalMinutes, Mode=TwoWay}"
-                                          ItemStringFormat="{}{0} min"
-                                          Width="86" Height="26"
-                                          FontSize="11"
-                                          VerticalAlignment="Center"
-                                          Margin="0,0,12,0"/>
-
-                                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                                        CornerRadius="12"
-                                        Padding="10,3"
-                                        VerticalAlignment="Center"
-                                        Margin="0,0,12,0">
-                                    <TextBlock Text="{Binding NextIncrementalSyncText}"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentTealBrush}"/>
-                                </Border>
-
-                                <Button Content="⚡ Sync Now"
-                                        Command="{Binding SyncIncrementalNowCommand}"
-                                        Style="{DynamicResource SecondaryButtonStyle}"
-                                        Padding="10,4"
-                                        FontSize="10"
-                                        ToolTip="Immediately synchronize modified files for all [Incr] models"
-                                        Margin="0,0,10,0"/>
-                            </StackPanel>
-
-                            <TextBlock DockPanel.Dock="Right"
-                                       Text="Only models with [Incr] ticked in registry will be executed"
-                                       FontSize="10"
-                                       Foreground="{DynamicResource MutedTextBrush}"
-                                       VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-        </Border>
-
-        <!-- ═══════════════════════════════════════════════════════════════
-             ROW 2: MAIN WORKSPACE GRID (Left: Registry | Right: Specs)
-        ════════════════════════════════════════════════════════════════ -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"   MinWidth="380"/>
+                <ColumnDefinition Width="*"   MinWidth="660"/>
                 <ColumnDefinition Width="6"/>
-                <ColumnDefinition Width="460" MinWidth="380"/>
+                <ColumnDefinition Width="550" MinWidth="540"/>
             </Grid.ColumnDefinitions>
 
             <!-- ─────────────────────────────────────────────────────────
-                 LEFT COLUMN: Models Registry Card (Neumorphic Card)
+                 LEFT COLUMN: Hero Header, Compact Automation Card & Model Registry
             ──────────────────────────────────────────────────────────── -->
-            <Border Grid.Column="0"
-                    Style="{DynamicResource NeumorphicCardBorderStyle}"
-                    CornerRadius="14"
-                    Margin="16,12,6,12">
+            <Grid Grid.Column="0" Margin="16,12,6,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Hero Banner + Auto/Inc Card -->
+                    <RowDefinition Height="*"/>    <!-- Registry DataGrid Card      -->
+                </Grid.RowDefinitions>
+
+                <!-- Hero Banner + Reduced-Width Automation Card -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                    <!-- Title & Description Row -->
+                    <Grid Margin="0,0,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Iron Man Arc Reactor Core Crest -->
+                        <Border Grid.Column="0"
+                                Width="32" Height="32"
+                                CornerRadius="{DynamicResource ButtonCornerRadius}"
+                                Background="{DynamicResource NeumorphicButtonBrush}"
+                                BorderBrush="{DynamicResource AccentCyanBrush}"
+                                BorderThickness="1.5"
+                                Margin="0,2,10,0"
+                                VerticalAlignment="Top">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#00F0FF" Opacity="0.5"/>
+                            </Border.Effect>
+                            <Image Source="{StaticResource HeroArcReactorIcon}" Width="22" Height="22"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Style="{StaticResource HeroIconImageStyle}"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="TEKLA MODEL REPLICATION &amp; DUAL-BACKUP COMMAND"
+                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                       FontSize="17" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentCyanBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="High-precision dual-target replication for Tekla Structures models with automated incremental sync."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Quick Presets Row -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Image Source="{StaticResource HeroEnergyBoltIcon}" Width="14" Height="14"
+                                   Margin="0,0,5,0" VerticalAlignment="Center"
+                                   Style="{StaticResource HeroIconImageStyle}"/>
+                            <TextBlock Text="QUICK PRESETS:"
+                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                       FontSize="10.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentTealBrush}"/>
+                        </StackPanel>
+
+                        <Button Content="Dual Sync (Reserve &amp; Checker)"
+                                Command="{Binding SelectDualBackupCommand}"
+                                Style="{DynamicResource PillPresetButtonStyle}"
+                                Padding="11,4"
+                                FontSize="10.5"
+                                Margin="0,0,6,0"/>
+
+                        <Button Content="Reserve Only (Type 1)"
+                                Command="{Binding SelectReserveOnlyCommand}"
+                                Style="{DynamicResource PillPresetButtonStyle}"
+                                Padding="11,4"
+                                FontSize="10.5"
+                                Margin="0,0,6,0"/>
+
+                        <Button Content="Checker Only (Type 2)"
+                                Command="{Binding SelectCheckerOnlyCommand}"
+                                Style="{DynamicResource PillPresetButtonStyle}"
+                                Padding="11,4"
+                                FontSize="10.5"/>
+                    </StackPanel>
+
+                    <!-- ── COMPACT AUTOMATION SERVICES CARD (Auto-Backup & Live Incremental) ── -->
+                    <Border Style="{DynamicResource NeumorphicCardBorderStyle}"
+                            Padding="14,9"
+                            Margin="0,10,0,0">
+                        <StackPanel>
+                            <!-- Row 1: Auto-Scheduled Backup -->
+                            <DockPanel LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{StaticResource HeroShieldIcon}" Width="15" Height="15"
+                                           VerticalAlignment="Center" Margin="0,0,7,0"
+                                           Style="{StaticResource HeroIconImageStyle}"/>
+                                    <CheckBox Content="Enable Auto-Scheduled Backup"
+                                              IsChecked="{Binding IsAutoBackupEnabled, Mode=TwoWay}"
+                                              FontSize="11" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource PrimaryLightBrush}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0"
+                                              ToolTip="Silently triggers scheduled backups at set intervals for all models with [Auto] ticked in registry"/>
+
+                                    <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <ComboBox ItemsSource="{Binding AvailableIntervals}"
+                                              SelectedItem="{Binding AutoBackupIntervalMinutes, Mode=TwoWay}"
+                                              ItemStringFormat="{}{0} min"
+                                              Width="80" Height="25"
+                                              FontSize="10.5"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,10,0"/>
+
+                                    <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
+                                            CornerRadius="{DynamicResource PillCornerRadius}"
+                                            Padding="9,2"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding NextAutoBackupText}"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                    </Border>
+
+                                    <CheckBox Content="Sound chime"
+                                              IsChecked="{Binding PlaySoundOnCompletion, Mode=TwoWay}"
+                                              FontSize="10"
+                                              Foreground="{DynamicResource SecondaryTextBrush}"
+                                              VerticalAlignment="Center"
+                                              ToolTip="Sound notification chime when manual replication completes"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Subtle Row Divider -->
+                            <Separator Margin="0,6" Background="{DynamicResource BorderColorBrush}" Opacity="0.4"/>
+
+                            <!-- Row 2: Live Incremental Backup -->
+                            <DockPanel LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{StaticResource HeroEnergyBoltIcon}" Width="15" Height="15"
+                                           VerticalAlignment="Center" Margin="0,0,7,0"
+                                           Style="{StaticResource HeroIconImageStyle}"/>
+                                    <CheckBox Content="Enable Live Incremental Backup"
+                                              IsChecked="{Binding IsIncrementalSyncEnabled, Mode=TwoWay}"
+                                              FontSize="11" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource PrimaryLightBrush}"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0"
+                                              ToolTip="Silently synchronizes modified files at set intervals during this session for models with [Incr] ticked in registry"/>
+
+                                    <TextBlock Text="Interval:" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <ComboBox ItemsSource="{Binding AvailableIncrementalIntervals}"
+                                              SelectedItem="{Binding IncrementalIntervalMinutes, Mode=TwoWay}"
+                                              ItemStringFormat="{}{0} min"
+                                              Width="80" Height="25"
+                                              FontSize="10.5"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,10,0"/>
+
+                                    <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
+                                            CornerRadius="{DynamicResource PillCornerRadius}"
+                                            Padding="9,2"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding NextIncrementalSyncText}"
+                                                   FontSize="10" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentTealBrush}"/>
+                                    </Border>
+
+                                    <Button Command="{Binding SyncIncrementalNowCommand}"
+                                            Style="{DynamicResource SecondaryButtonStyle}"
+                                            Padding="9,3"
+                                            FontSize="10"
+                                            ToolTip="Silently synchronize modified files now for all [Incr] models">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Viewbox Width="11" Height="11" Margin="0,0,4,0">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Data="M13,2 L4,14 H12 L11,22 L20,10 H12 Z"
+                                                          Stroke="{DynamicResource AccentTealBrush}"
+                                                          Style="{StaticResource HeroIconPathStyle}"/>
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="Sync Now"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Models Registry Card (Tactical HUD Armor Card) -->
+                <Border Grid.Row="1"
+                        Style="{DynamicResource NeumorphicCardBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/> <!-- Toolbar -->
                         <RowDefinition Height="*"/>    <!-- DataGrid -->
                     </Grid.RowDefinitions>
+
+                    <!-- Tactical HUD Corner-Bracket Reticles -->
+                    <Path Grid.RowSpan="2" Data="M0,12 V0 H12" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2" IsHitTestVisible="False"/>
+                    <Path Grid.RowSpan="2" Data="M0,0 H12 V12" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" IsHitTestVisible="False"/>
+                    <Path Grid.RowSpan="2" Data="M0,0 V12 H12" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2" IsHitTestVisible="False"/>
+                    <Path Grid.RowSpan="2" Data="M12,0 V12 H0" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="2" IsHitTestVisible="False"/>
 
                     <!-- Card Toolbar with Search Filter -->
                     <Border Grid.Row="0"
@@ -414,12 +421,20 @@
 
                             <!-- Top row: Title and Action Buttons -->
                             <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,10">
-                                <TextBlock DockPanel.Dock="Left"
-                                           Text="TEKLA MODEL REGISTRY"
-                                           FontSize="11" FontWeight="Bold"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="2,0,16,0"/>
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,16,0">
+                                    <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M12,2 L15,8 L21,9 L16.5,13.5 L17.5,20 L12,17 L6.5,20 L7.5,13.5 L3,9 L9,8 Z"
+                                                  Stroke="{DynamicResource AccentCyanBrush}"
+                                                  Style="{StaticResource HeroIconPathStyle}"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="TEKLA MODEL REGISTRY"
+                                               FontFamily="{DynamicResource DisplayFontFamily}"
+                                               FontSize="11.5" FontWeight="Bold"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
 
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Content="＋  Add Model"
@@ -440,10 +455,9 @@
                                 </StackPanel>
                             </DockPanel>
 
-                            <!-- Bottom row: Search / Quick Filter Bar (Neumorphic Sunken Well) -->
+                            <!-- Bottom row: Search / Quick Filter Bar -->
                             <Border Grid.Row="1"
                                     Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                                    CornerRadius="8"
                                     Padding="10,4">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -452,12 +466,13 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="0"
-                                               Text="🔍"
-                                               FontSize="11"
-                                               Foreground="{DynamicResource MutedTextBrush}"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,6,0"/>
+                                    <Viewbox Grid.Column="0" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,7,0">
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M12,2 V6 M12,18 V22 M2,12 H6 M18,12 H22 M12,5 A7,7 0 1,1 11.99,5 Z M12,9.5 A2.5,2.5 0 1,1 11.99,9.5 Z"
+                                                  Stroke="{DynamicResource AccentCyanBrush}"
+                                                  Style="{StaticResource HeroIconPathStyle}"/>
+                                        </Canvas>
+                                    </Viewbox>
 
                                     <TextBox Grid.Column="1"
                                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -502,7 +517,7 @@
                               BorderThickness="0">
                         <DataGrid.Columns>
                             <!-- Auto-Backup Inclusion Checkbox Column -->
-                            <DataGridTemplateColumn Width="48">
+                            <DataGridTemplateColumn Width="42">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="Auto" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" ToolTip="Scheduled Auto-Backup: Check to include in interval backups"/>
                                 </DataGridTemplateColumn.Header>
@@ -517,7 +532,7 @@
                             </DataGridTemplateColumn>
 
                             <!-- Incremental Sync Inclusion Checkbox Column -->
-                            <DataGridTemplateColumn Width="48">
+                            <DataGridTemplateColumn Width="42">
                                 <DataGridTemplateColumn.Header>
                                     <TextBlock Text="Incr" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" ToolTip="Live Incremental Sync: Check to include in session sync"/>
                                 </DataGridTemplateColumn.Header>
@@ -534,10 +549,10 @@
                             <DataGridTextColumn Header="Model Name"
                                                 Binding="{Binding Name}"
                                                 Width="*"
-                                                MinWidth="140">
+                                                MinWidth="110">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Padding"    Value="12,9"/>
+                                        <Setter Property="Padding"    Value="10,9"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                     </Style>
@@ -546,11 +561,11 @@
 
                             <DataGridTextColumn Header="Source Folder"
                                                 Binding="{Binding SourcePath}"
-                                                Width="1.6*"
-                                                MinWidth="160">
+                                                Width="1.2*"
+                                                MinWidth="110">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Padding"         Value="12,9"/>
+                                        <Setter Property="Padding"         Value="10,9"/>
                                         <Setter Property="Foreground"      Value="{DynamicResource SecondaryTextBrush}"/>
                                         <Setter Property="TextTrimming"    Value="CharacterEllipsis"/>
                                         <Setter Property="ToolTip"         Value="{Binding LiveModelPath}"/>
@@ -560,36 +575,36 @@
 
                             <DataGridTextColumn Header="Last Reserve"
                                                 Binding="{Binding LastReserveBackupDisplay}"
-                                                Width="125">
+                                                Width="98">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Padding"    Value="12,9"/>
+                                        <Setter Property="Padding"    Value="8,9"/>
                                         <Setter Property="Foreground" Value="{DynamicResource PrimaryLightBrush}"/>
-                                        <Setter Property="FontSize"   Value="11"/>
+                                        <Setter Property="FontSize"   Value="10.5"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
                             <DataGridTextColumn Header="Last Checker"
                                                 Binding="{Binding LastCheckerBackupDisplay}"
-                                                Width="125">
+                                                Width="98">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Padding"    Value="12,9"/>
+                                        <Setter Property="Padding"    Value="8,9"/>
                                         <Setter Property="Foreground" Value="{DynamicResource PrimaryLightBrush}"/>
-                                        <Setter Property="FontSize"   Value="11"/>
+                                        <Setter Property="FontSize"   Value="10.5"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
                             <DataGridTextColumn Header="Last Incremental"
                                                 Binding="{Binding LastIncrementalBackupDisplay}"
-                                                Width="125">
+                                                Width="100">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Padding"    Value="12,9"/>
+                                        <Setter Property="Padding"    Value="8,9"/>
                                         <Setter Property="Foreground" Value="{DynamicResource AccentTealBrush}"/>
-                                        <Setter Property="FontSize"   Value="11"/>
+                                        <Setter Property="FontSize"   Value="10.5"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -597,6 +612,7 @@
                     </DataGrid>
                 </Grid>
             </Border>
+            </Grid>
 
             <!-- GridSplitter -->
             <GridSplitter Grid.Column="1"
@@ -606,13 +622,17 @@
                           Cursor="SizeWE"/>
 
             <!-- ─────────────────────────────────────────────────────────
-                 RIGHT COLUMN: Specifications & Mode Card Controls (Neumorphic Card)
+                 RIGHT COLUMN: Full-Height Command Specifications Card (Tactical HUD)
             ──────────────────────────────────────────────────────────── -->
             <Border Grid.Column="2"
                     Style="{DynamicResource NeumorphicCardBorderStyle}"
-                    CornerRadius="14"
                     Margin="6,12,16,12">
                 <Grid>
+                    <!-- Tactical HUD Corner-Bracket Reticles -->
+                    <Path Data="M0,14 V0 H14" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2" IsHitTestVisible="False" Panel.ZIndex="10"/>
+                    <Path Data="M0,0 H14 V14" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" IsHitTestVisible="False" Panel.ZIndex="10"/>
+                    <Path Data="M0,0 V14 H14" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2" IsHitTestVisible="False" Panel.ZIndex="10"/>
+                    <Path Data="M14,0 V14 H0" Stroke="{DynamicResource HudBracketBrush}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="2" IsHitTestVisible="False" Panel.ZIndex="10"/>
                     <!-- Empty State: No Model Selected -->
                     <StackPanel VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
@@ -652,18 +672,18 @@
 
                     <!-- Active Model Selected -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                  Padding="20,18"
+                                  Padding="18,14"
                                   Visibility="{Binding SelectedModel,
                                                Converter={StaticResource NullToVisibility}}">
                         <StackPanel>
 
                             <!-- Header: Model Name Stacked Above & Action Buttons Below -->
-                            <StackPanel Margin="0,0,0,16">
+                            <StackPanel Margin="0,0,0,12">
                                 <TextBlock Text="{Binding SelectedModel.Name}"
-                                           FontSize="17" FontWeight="Bold"
+                                           FontSize="16" FontWeight="Bold"
                                            Foreground="{DynamicResource PrimaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,8"/>
 
                                 <DockPanel LastChildFill="False">
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
@@ -686,94 +706,130 @@
                                             Background="{DynamicResource NeumorphicSunkenBrush}"
                                             BorderBrush="{DynamicResource AccentCyanBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="10"
+                                            CornerRadius="{DynamicResource PillCornerRadius}"
                                             Padding="10,4"
                                             VerticalAlignment="Center">
-                                        <TextBlock Text="READY"
-                                                   FontSize="10" FontWeight="Bold"
-                                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentCyanBrush}" Margin="0,0,6,0"/>
+                                            <TextBlock Text="READY"
+                                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                                       FontSize="10" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentCyanBrush}"/>
+                                        </StackPanel>
                                     </Border>
                                 </DockPanel>
                             </StackPanel>
 
                             <!-- ── SECTION 1: CALCULATION / REPLICATION MODE ── -->
-                            <TextBlock Text="REPLICATION MODE (KNOWN TARGETS)"
-                                       FontSize="10" FontWeight="Bold"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                       Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="M12,2 V6 M12,18 V22 M2,12 H6 M18,12 H22 M12,5 A7,7 0 1,1 11.99,5 Z M12,9.5 A2.5,2.5 0 1,1 11.99,9.5 Z"
+                                              Stroke="{DynamicResource AccentCyanBrush}"
+                                              Style="{StaticResource HeroIconPathStyle}"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="REPLICATION MODE (KNOWN TARGETS)"
+                                           FontFamily="{DynamicResource DisplayFontFamily}"
+                                           FontSize="10.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            </StackPanel>
 
-                            <!-- 2-Column Mode Card Grid (Neumorphic Mode Cards) -->
-                            <Grid Margin="0,0,0,14">
+                            <!-- 2-Column Mode Card Grid (Armor Plate Cards) -->
+                            <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Card 1: Reserve Backup -->
+                                <!-- Card 1: Reserve Backup (Captain's Shield) -->
                                 <CheckBox Grid.Column="0"
                                           IsChecked="{Binding CreateReserveBackup}"
                                           IsEnabled="{Binding IsNotBusy}"
+                                          Padding="12,10"
                                           Style="{DynamicResource ModeCardCheckBoxStyle}">
                                     <StackPanel>
                                         <DockPanel LastChildFill="False">
-                                            <TextBlock Text="🗄  Reserve (Type 1)"
-                                                       FontSize="11" FontWeight="Bold"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{StaticResource HeroShieldIcon}" Width="18" Height="18"
+                                                       Margin="0,0,7,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                                <TextBlock Text="Reserve (Type 1)"
+                                                           FontSize="11" FontWeight="Bold"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            </StackPanel>
                                             <Border DockPanel.Dock="Right"
                                                     Background="{DynamicResource NeumorphicSunkenBrush}"
-                                                    CornerRadius="4"
-                                                    Padding="5,1">
-                                                <TextBlock Text="SYNC" FontSize="9" FontWeight="Bold"
-                                                           Foreground="{DynamicResource PrimaryLightBrush}"/>
+                                                    BorderBrush="{DynamicResource AccentCyanBrush}"
+                                                    BorderThickness="0.8"
+                                                    CornerRadius="{DynamicResource PillCornerRadius}"
+                                                    Padding="6,1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentCyanBrush}" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="SYNC" FontSize="8.5" FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryLightBrush}"/>
+                                                </StackPanel>
                                             </Border>
                                         </DockPanel>
                                         <TextBlock Text="Automated incremental project mirror"
                                                    FontSize="10"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextWrapping="Wrap"
-                                                   Margin="0,5,0,0"/>
+                                                   Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </CheckBox>
 
-                                <!-- Card 2: Checker Backup -->
+                                <!-- Card 2: Checker Backup (Hawkeye's Arrows) -->
                                 <CheckBox Grid.Column="2"
                                           IsChecked="{Binding CreateCheckerBackup}"
                                           IsEnabled="{Binding IsNotBusy}"
+                                          Padding="12,10"
                                           Style="{DynamicResource ModeCardCheckBoxStyle}">
                                     <StackPanel>
                                         <DockPanel LastChildFill="False">
-                                            <TextBlock Text="✅  Checker (Type 2)"
-                                                       FontSize="11" FontWeight="Bold"
-                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{StaticResource HeroHawkeyeArrowIcon}" Width="18" Height="18"
+                                                       Margin="0,0,7,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                                <TextBlock Text="Checker (Type 2)"
+                                                           FontSize="11" FontWeight="Bold"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            </StackPanel>
                                             <Border DockPanel.Dock="Right"
                                                     Background="{DynamicResource NeumorphicSunkenBrush}"
-                                                    CornerRadius="4"
-                                                    Padding="5,1">
-                                                <TextBlock Text="REPLICA" FontSize="9" FontWeight="Bold"
-                                                           Foreground="{DynamicResource PrimaryLightBrush}"/>
+                                                    BorderBrush="{DynamicResource AccentBlueBrush}"
+                                                    BorderThickness="0.8"
+                                                    CornerRadius="{DynamicResource PillCornerRadius}"
+                                                    Padding="6,1">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBlueBrush}" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="REPLICA" FontSize="8.5" FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryLightBrush}"/>
+                                                </StackPanel>
                                             </Border>
                                         </DockPanel>
                                         <TextBlock Text="Independent checker validation target"
                                                    FontSize="10"
                                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                                    TextWrapping="Wrap"
-                                                   Margin="0,5,0,0"/>
+                                                   Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </CheckBox>
                             </Grid>
 
-                            <!-- ── SECTION 1B: BACKUP CONFIGURATION & SUFFIX (Neumorphic Sunken Card) ── -->
+                            <!-- ── SECTION 1B: BACKUP CONFIGURATION & SUFFIX (Tactical Sunken Well) ── -->
                             <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                                    CornerRadius="10"
-                                    Padding="14,12"
-                                    Margin="0,0,0,14">
+                                    Padding="12,10"
+                                    Margin="0,0,0,10">
                                 <StackPanel>
-                                    <DockPanel LastChildFill="False" Margin="0,0,0,10">
-                                        <TextBlock DockPanel.Dock="Left"
-                                                   Text="⚙  BACKUP OPTIONS &amp; SUFFIX"
-                                                   FontSize="10" FontWeight="Bold"
-                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <DockPanel LastChildFill="False" Margin="0,0,0,8">
+                                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Image Source="{StaticResource HeroSpiderWebIcon}" Width="15" Height="15"
+                                                   Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                            <TextBlock Text="BACKUP OPTIONS &amp; SUFFIX"
+                                                       FontFamily="{DynamicResource DisplayFontFamily}"
+                                                       FontSize="10.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        </StackPanel>
                                         <CheckBox DockPanel.Dock="Right"
                                                   Content="Include *.bak files"
                                                   IsChecked="{Binding IncludeBakFiles, Mode=TwoWay}"
@@ -791,7 +847,7 @@
                                              LostFocus="OnSuffixLostFocus"
                                              TextChanged="OnSuffixTextChanged"
                                              ToolTip="Suffix appended to the model name folder (e.g. QC, RevA, Backup) to prevent clash with live model"
-                                             Padding="10,7"
+                                             Padding="10,6"
                                              FontSize="11"
                                              Margin="0,0,0,4"/>
                                     <TextBlock Text="Suffix is auto-prefixed with '_' and appended after HHmm to avoid clash when live &amp; backup models are open."
@@ -800,11 +856,10 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- ── SECTION 1C: RADIAL COPY SPEED TELEMETRY (Vehicle RPM Tachometer) ── -->
+                            <!-- ── SECTION 1C: RADIAL COPY SPEED TELEMETRY (Arc Core RPM Tachometer) ── -->
                             <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                                    CornerRadius="12"
-                                    Padding="12,10"
-                                    Margin="0,0,0,14">
+                                    Padding="12,7"
+                                    Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -817,23 +872,30 @@
                                                            Margin="0,0,14,0"/>
 
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <DockPanel LastChildFill="False" Margin="0,0,0,8">
-                                            <TextBlock DockPanel.Dock="Left"
-                                                       Text="COPY SPEED TELEMETRY"
-                                                       FontSize="9.5"
-                                                       FontWeight="Bold"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       VerticalAlignment="Center"/>
+                                        <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{StaticResource HeroEnergyBoltIcon}" Width="15" Height="15"
+                                                       Margin="0,0,6,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                                <TextBlock Text="COPY SPEED TELEMETRY"
+                                                           FontFamily="{DynamicResource DisplayFontFamily}"
+                                                           FontSize="10"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
                                             <Border DockPanel.Dock="Right"
                                                     Background="{DynamicResource CardBrush}"
                                                     BorderBrush="{DynamicResource AccentCyanBrush}"
                                                     BorderThickness="1"
-                                                    CornerRadius="6"
+                                                    CornerRadius="{DynamicResource PillCornerRadius}"
                                                     Padding="6,1">
-                                                <TextBlock Text="{Binding CopyTelemetryStatus}"
-                                                           FontSize="8.5"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource AccentCyanBrush}"/>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentTealBrush}" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="{Binding CopyTelemetryStatus}"
+                                                               FontSize="8.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource AccentCyanBrush}"/>
+                                                </StackPanel>
                                             </Border>
                                         </DockPanel>
 
@@ -867,20 +929,36 @@
                                 </Grid>
                             </Border>
 
-                            <!-- Inquire Backups Button -->
-                            <Button Content="🔍  Inquire Today's Backups &amp; Check Integrity"
-                                    Command="{Binding InquireBackupsCommand}"
+                            <!-- Inquire Backups Button (Batman Detective Crest) -->
+                            <Button Command="{Binding InquireBackupsCommand}"
                                     Style="{DynamicResource SecondaryButtonStyle}"
                                     HorizontalAlignment="Stretch"
-                                    Padding="0,9"
-                                    Margin="0,0,0,12"/>
+                                    Padding="0,8"
+                                    Margin="0,0,0,9">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{StaticResource HeroBatLogoIcon}" Width="20" Height="16"
+                                           Margin="0,0,7,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                    <TextBlock Text="INQUIRE TODAY'S BACKUPS &amp; CHECK INTEGRITY"
+                                               FontFamily="{DynamicResource DisplayFontFamily}"
+                                               FontWeight="Bold"
+                                               FontSize="11"/>
+                                </StackPanel>
+                            </Button>
 
-                            <!-- ── SECTION 4: ACTION CTA BUTTON (Radiant Neumorphic Button) ── -->
-                            <Button Content="▶   EXECUTE MODEL REPLICATION"
-                                    Command="{Binding CreateBackupCommand}"
+                            <!-- ── SECTION 4: "HERO STRIKE" ACTION CTA BUTTON (Thor's Mjolnir) ── -->
+                            <Button Command="{Binding CreateBackupCommand}"
                                     Style="{DynamicResource CreateBackupButtonStyle}"
-                                    HorizontalAlignment="Stretch"
-                                    Margin="0,2,0,0"/>
+                                    Padding="0,11"
+                                    HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{StaticResource HeroMjolnirIcon}" Width="20" Height="20"
+                                           Margin="0,0,8,0" Style="{StaticResource HeroIconImageStyle}"/>
+                                    <TextBlock Text="EXECUTE MODEL REPLICATION"
+                                               FontFamily="{DynamicResource DisplayFontFamily}"
+                                               FontWeight="ExtraBold"
+                                               FontSize="13"/>
+                                </StackPanel>
+                            </Button>
 
                         </StackPanel>
                     </ScrollViewer>
@@ -889,12 +967,11 @@
         </Grid>
 
         <!-- ═══════════════════════════════════════════════════════════════
-             ROW 3: PROGRESS BAR PANEL (Neumorphic Card - Visible only when IsBusy)
+             ROW 2: PROGRESS BAR PANEL (Visible only when IsBusy)
         ════════════════════════════════════════════════════════════════ -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="2"
                 Style="{DynamicResource NeumorphicCardBorderStyle}"
                 BorderBrush="{DynamicResource AccentCyanBrush}"
-                CornerRadius="10"
                 Margin="16,0,16,8"
                 Padding="16,10"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
@@ -932,9 +1009,9 @@
         </Border>
 
         <!-- ═══════════════════════════════════════════════════════════════
-             ROW 4: EXPANDED FOOTER (Popular Quotes & System Status)
+             ROW 3: EXPANDED FOOTER (Popular Quotes & System Status)
         ════════════════════════════════════════════════════════════════ -->
-        <Border Grid.Row="4"
+        <Border Grid.Row="3"
                 Background="{DynamicResource HeaderBgBrush}"
                 BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,1,0,0"
@@ -948,7 +1025,6 @@
                 <!-- ROW 0: POPULAR QUOTE CARD (Replication Inspiration) -->
                 <Border Grid.Row="0"
                         Style="{DynamicResource NeumorphicSunkenBorderStyle}"
-                        CornerRadius="8"
                         Padding="12,7"
                         Margin="0,0,0,6">
                     <Grid>
@@ -958,20 +1034,24 @@
                             <ColumnDefinition Width="Auto"/> <!-- Next Quote Button -->
                         </Grid.ColumnDefinitions>
 
-                        <!-- Quote Badge & Category -->
+                        <!-- Quote Class Badge & Category -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
                             <Border Background="{DynamicResource AccentBlueBrush}"
-                                    CornerRadius="5"
-                                    Padding="6,2"
+                                    CornerRadius="{DynamicResource PillCornerRadius}"
+                                    Padding="7,2"
                                     Margin="0,0,8,0">
-                                <TextBlock Text="💡 QUOTE"
-                                           FontSize="9"
-                                           FontWeight="ExtraBold"
-                                           Foreground="White"
-                                           VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentTealBrush}" Margin="0,0,5,0"/>
+                                    <TextBlock Text="INTEL"
+                                               FontFamily="{DynamicResource DisplayFontFamily}"
+                                               FontSize="9"
+                                               FontWeight="ExtraBold"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
                             </Border>
                             <Border Style="{DynamicResource NeumorphicCardBorderStyle}"
-                                    CornerRadius="5"
+                                    CornerRadius="{DynamicResource PillCornerRadius}"
                                     Padding="6,2">
                                 <TextBlock Text="{Binding CurrentQuoteCategory}"
                                            FontSize="9"
@@ -1007,7 +1087,7 @@
                                 FontSize="10"
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center"
-                                ToolTip="Get another popular quote from the 100-quote engineering collection"/>
+                                ToolTip="Get another popular quote from the 200-quote engineering collection"/>
                     </Grid>
                 </Border>
 
@@ -1056,7 +1136,7 @@
         <!-- ═══════════════════════════════════════════════════════════════
              FLOATING TOAST NOTIFICATION BANNER OVERLAY
         ════════════════════════════════════════════════════════════════ -->
-        <Border Grid.Row="0" Grid.RowSpan="5"
+        <Border Grid.Row="0" Grid.RowSpan="4"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Margin="0,60,24,0"
@@ -1066,7 +1146,7 @@
             <Border Background="{DynamicResource NeumorphicCardBrush}"
                     BorderBrush="{DynamicResource AccentCyanBrush}"
                     BorderThickness="1"
-                    CornerRadius="12"
+                    CornerRadius="{DynamicResource CardCornerRadius}"
                     Padding="16,14">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -1075,11 +1155,13 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0"
-                               Text="🔔"
-                               FontSize="18"
-                               VerticalAlignment="Top"
-                               Margin="0,0,12,0"/>
+                    <Viewbox Grid.Column="0" Width="20" Height="20" VerticalAlignment="Top" Margin="0,2,12,0">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M12,3 L21,19 H3 Z M12,9 V13 M12,16.5 V17"
+                                  Stroke="{DynamicResource AccentTealBrush}"
+                                  Style="{StaticResource HeroIconPathStyle}"/>
+                        </Canvas>
+                    </Viewbox>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding ToastTitle}"

@@ -15,16 +15,10 @@ namespace ModelCopier
         public MainWindow()
         {
             InitializeComponent();
-            ApplyOptimalStartupSize();
-        }
-
-        private void ApplyOptimalStartupSize()
-        {
             Rect workArea = SystemParameters.WorkArea;
-            Width = Math.Min(1440, Math.Max(MinWidth, workArea.Width * 0.94));
-            Height = Math.Min(880, Math.Max(MinHeight, workArea.Height * 0.94));
-            Left = workArea.Left + (workArea.Width - Width) / 2.0;
-            Top = workArea.Top + (workArea.Height - Height) / 2.0;
+            Width = Math.Min(1380, Math.Max(MinWidth, workArea.Width * 0.92));
+            Height = Math.Min(840, Math.Max(MinHeight, workArea.Height * 0.92));
+            WindowState = WindowState.Maximized;
         }
 
         protected override void OnSourceInitialized(EventArgs e)

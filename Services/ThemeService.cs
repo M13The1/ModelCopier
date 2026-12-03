@@ -68,6 +68,7 @@ namespace ModelCopier.Services
 
         public static readonly IReadOnlyList<string> AvailableThemes = new List<string>
         {
+            "Superhero Alliance",
             "Dark Precision",
             "Day Precision",
             "Nordic Steel",
@@ -86,7 +87,55 @@ namespace ModelCopier.Services
 
         private static readonly Dictionary<string, ThemePalette> Palettes = new(StringComparer.OrdinalIgnoreCase)
         {
-            // 1. Dark Precision (Default)
+            // 0. Superhero Alliance (Universal Hero Command-Deck HUD — Default)
+            ["Superhero Alliance"] = new ThemePalette(
+                IsDark: true,
+                AppBg: Hex("#080C14"),                 // Tactical Obsidian
+                HeaderBg: Hex("#0B1120"),              // Command Deck Slate
+                Card: Hex("#C01E293B"),                  // Frosted Gunmetal (75% opacity)
+                CardBorder: Hex("#6600F0FF"),            // Glowing Arc Cyan Micro-Border
+                SurfaceDark: Hex("#0F172A"),           // Deep Armor Slate
+                BorderColor: Hex("#3300F0FF"),
+                ToolbarBg: Hex("#0F172A"),
+                CardGradStart: Hex("#BF1E293B"),         // Frosted Gunmetal 75%
+                CardGradEnd: Hex("#D90F172A"),           // Deep Armor Slate
+                CardBorderGradStart: Hex("#9900F0FF"),   // Arc Tech Cyan border highlight
+                CardBorderGradEnd: Hex("#888B5CF6"),     // Cosmic Purple border edge
+                SunkenBg: Hex("#0B1220"),
+                SunkenBorderStart: Hex("#5500F0FF"),
+                SunkenBorderEnd: Hex("#448B5CF6"),
+                ButtonGradStart: Hex("#1E293B"),
+                ButtonGradEnd: Hex("#0F172A"),
+                ButtonBorderStart: Hex("#6600F0FF"),
+                ButtonBorderEnd: Hex("#558B5CF6"),
+                ButtonHoverStart: Hex("#273752"),
+                ButtonHoverEnd: Hex("#16233A"),
+                ButtonPressedStart: Hex("#080D18"),
+                ButtonPressedEnd: Hex("#101A2D"),
+                Primary: Hex("#00F0FF"),                 // Arc Tech Cyan
+                PrimaryDark: Hex("#0F172A"),
+                PrimaryLight: Hex("#38BDF8"),            // Electric Blue-Cyan
+                AccentCyan: Hex("#00F0FF"),              // Arc Tech Cyan
+                AccentTeal: Hex("#FACC15"),              // Power Surge Gold
+                AccentBlue: Hex("#8B5CF6"),              // Cosmic Purple
+                PrimaryText: Hex("#F8FAFC"),
+                SecondaryText: Hex("#CBD5E1"),
+                MutedText: Hex("#94A3B8"),
+                Selection: Hex("#132A4A"),
+                Hover: Hex("#19263D"),
+                Danger: Hex("#EF4444"),                  // Vanguard Crimson
+                DangerHover: Hex("#DC2626"),
+                DangerBg: Hex("#2A1215"),
+                DangerBorder: Hex("#EF4444"),
+                Success: Hex("#00F0FF"),                 // Active Arc Cyan
+                SuccessHover: Hex("#38BDF8"),
+                AccentGradStart: Hex("#00F0FF"),         // Hero Strike: Arc Cyan -> Electric Blue
+                AccentGradEnd: Hex("#2563EB"),
+                AccentGradHoverStart: Hex("#38BDF8"),
+                AccentGradHoverEnd: Hex("#3B82F6"),
+                AccentForeground: Hex("#080C14")),
+
+            // 1. Dark Precision
             ["Dark Precision"] = new ThemePalette(
                 IsDark: true,
                 AppBg: Hex("#0A111F"),
@@ -761,7 +810,7 @@ namespace ModelCopier.Services
 
         public static event Action? ThemeChanged;
 
-        public static string CurrentTheme { get; private set; } = "Dark Precision";
+        public static string CurrentTheme { get; private set; } = "Superhero Alliance";
 
         public static bool IsCurrentThemeDark { get; private set; } = true;
 
@@ -822,9 +871,20 @@ namespace ModelCopier.Services
             if (Application.Current != null)
             {
                 bool isSketch = resolvedName.Equals("Sketchbook Ink", StringComparison.OrdinalIgnoreCase);
+                bool isHud = resolvedName.Equals("Superhero Alliance", StringComparison.OrdinalIgnoreCase)
+                          || resolvedName.Equals("Tron Tactical", StringComparison.OrdinalIgnoreCase);
+
+                SetSolid("HudBracketBrush", isHud ? palette.AccentCyan : Colors.Transparent);
                 Application.Current.Resources["AppFontFamily"] = new FontFamily(isSketch ? "Ink Free, Segoe Print, Segoe UI" : "Segoe UI");
+                Application.Current.Resources["DisplayFontFamily"] = new FontFamily(
+                    isSketch ? "Ink Free, Segoe Print, Segoe UI"
+                             : (isHud ? "Bahnschrift SemiBold, Segoe UI" : "Segoe UI"));
                 Application.Current.Resources["CardStrokeThickness"] = new Thickness(isSketch ? 2.0 : 1.0);
                 Application.Current.Resources["ButtonStrokeThickness"] = new Thickness(isSketch ? 1.6 : 1.0);
+                Application.Current.Resources["CardCornerRadius"] = new CornerRadius(isHud ? 3 : 14);
+                Application.Current.Resources["SunkenCornerRadius"] = new CornerRadius(isHud ? 2 : 10);
+                Application.Current.Resources["ButtonCornerRadius"] = new CornerRadius(isHud ? 2 : 8);
+                Application.Current.Resources["PillCornerRadius"] = new CornerRadius(isHud ? 3 : 14);
             }
 
             UpdateWindowTitlebars(palette.IsDark);
@@ -834,7 +894,7 @@ namespace ModelCopier.Services
         public static string ResolveThemeName(string? themeName)
         {
             if (string.IsNullOrWhiteSpace(themeName))
-                return "Dark Precision";
+                return "Superhero Alliance";
 
             if (themeName.Equals("Nordic Style", StringComparison.OrdinalIgnoreCase))
                 return "Nordic Steel";
@@ -842,7 +902,7 @@ namespace ModelCopier.Services
             if (Palettes.ContainsKey(themeName))
                 return themeName;
 
-            return "Dark Precision";
+            return "Superhero Alliance";
         }
 
         public static void ApplyWindowTitlebarTheme(Window window)

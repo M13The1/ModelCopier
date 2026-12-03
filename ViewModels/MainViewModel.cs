@@ -509,6 +509,9 @@ namespace ModelCopier.ViewModels
             }
 
             IsBusy = true;
+            PeakCopySpeedMBps = 0;
+            CopyFilesPerSecond = 0;
+            CopyTelemetryStatus = "AUTO BACKUP";
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
 
@@ -553,6 +556,7 @@ namespace ModelCopier.ViewModels
                         ProgressCopied     = p.CopiedFiles;
                         ProgressTotal      = p.TotalFiles;
                         ProgressText       = $"[{model.Name}] Copying {p.CopiedFiles}/{p.TotalFiles}: {p.CurrentFile}";
+                        UpdateCopyTelemetry(p, "AUTO BACKUP");
                     });
 
                     if (reserveDest != null && !token.IsCancellationRequested)
@@ -577,17 +581,17 @@ namespace ModelCopier.ViewModels
                 }
 
                 _configService.Save(_config);
-                StatusMessage = $"Scheduled auto-backup completed for {modelsProcessed} model(s) ({totalCopiedAcrossModels} files copied).";
-                ShowToast("Auto-Backup Finished", $"Successfully backed up {modelsProcessed} selected model(s).");
+                StatusMessage = $"Scheduled auto-backup completed silently for {modelsProcessed} model(s) ({totalCopiedAcrossModels} files copied).";
+                NextQuote();
                 _ = UpdateStorageInfoAsync();
             }
             catch (Exception ex)
             {
                 StatusMessage = $"Auto-backup error: {ex.Message}";
-                ShowToast("Auto-Backup Error", ex.Message, isSuccess: false);
             }
             finally
             {
+                ResetCopyTelemetryIdle();
                 IsBusy = false;
             }
         }
@@ -827,17 +831,12 @@ namespace ModelCopier.ViewModels
                 if (totalCopiedAcrossModels > 0)
                 {
                     IncrementalStatusText = $"Last sync: {totalCopiedAcrossModels} file(s) updated ({modelsUpdatedCount}/{targets.Count} models modified)";
-                    StatusMessage = $"Incremental sync: {totalCopiedAcrossModels} file(s) updated across {targets.Count} selected model(s).";
-                    ShowToast("Incremental Sync Complete", $"{totalCopiedAcrossModels} file(s) updated across {targets.Count} selected model(s).");
+                    StatusMessage = $"Incremental sync completed silently: {totalCopiedAcrossModels} file(s) updated across {targets.Count} selected model(s).";
                 }
                 else
                 {
                     IncrementalStatusText = $"Last sync: All {targets.Count} model(s) up-to-date";
                     StatusMessage = $"Incremental sync: All {targets.Count} selected model(s) are up-to-date.";
-                    if (!isAutomated)
-                    {
-                        ShowToast("Incremental Sync", "All selected models are up-to-date. No files were modified.");
-                    }
                 }
             }
             catch (Exception ex)
@@ -1114,7 +1113,7 @@ namespace ModelCopier.ViewModels
 
         // ── Visual Theming (Core + Top WPF-Inspired Themes) ──────────────
 
-        private string _selectedTheme = "Dark Precision";
+        private string _selectedTheme = "Superhero Alliance";
         public IReadOnlyList<string> AvailableThemes => ThemeService.AvailableThemes;
 
         public string SelectedTheme
@@ -1788,15 +1787,15 @@ namespace ModelCopier.ViewModels
                 // Refresh quote for each completed replication
                 NextQuote();
 
-                // Surface Chime, Taskbar Flash, and Toast Notification
-                ShowToast(
-                    "Replication Succeeded ✓",
-                    $"{model.Name} backed up in {FormatDuration(totalDuration)} ({totalCopied} files copied).");
-
                 _ = UpdateStorageInfoAsync();
 
                 if (!isAutomated)
                 {
+                    // Surface Chime, Taskbar Flash, Toast Notification, and Completion Dialog only for manual replication
+                    ShowToast(
+                        "Replication Succeeded ✓",
+                        $"{model.Name} backed up in {FormatDuration(totalDuration)} ({totalCopied} files copied).");
+
                     string finishMsg = $"Model '{model.Name}' backup completed successfully!\n\n" +
                                        $"• Files copied: {totalCopied}\n" +
                                        $"• Database files renamed: {totalRenamed} (*.db1, *.db2 matching '{Path.GetFileName(reserveDest ?? checkerDest)}')\n" +

@@ -68,7 +68,10 @@ namespace ModelCopier.Services
 
         public static readonly IReadOnlyList<string> AvailableThemes = new List<string>
         {
-            "Superhero Alliance",
+            "Grand Theft Auto",
+            "Cyberpunk 2077",
+            "Modern Warfare",
+            "F1 Telemetry",
             "Dark Precision",
             "Day Precision",
             "Nordic Steel",
@@ -87,53 +90,197 @@ namespace ModelCopier.Services
 
         private static readonly Dictionary<string, ThemePalette> Palettes = new(StringComparer.OrdinalIgnoreCase)
         {
-            // 0. Superhero Alliance (Universal Hero Command-Deck HUD — Default)
-            ["Superhero Alliance"] = new ThemePalette(
+            // 0. Grand Theft Auto (Los Santos HUD: Money Emerald, Wanted-Star Gold & Coast Cyan)
+            ["Grand Theft Auto"] = new ThemePalette(
                 IsDark: true,
-                AppBg: Hex("#080C14"),                 // Tactical Obsidian
-                HeaderBg: Hex("#0B1120"),              // Command Deck Slate
-                Card: Hex("#C01E293B"),                  // Frosted Gunmetal (75% opacity)
-                CardBorder: Hex("#6600F0FF"),            // Glowing Arc Cyan Micro-Border
-                SurfaceDark: Hex("#0F172A"),           // Deep Armor Slate
-                BorderColor: Hex("#3300F0FF"),
-                ToolbarBg: Hex("#0F172A"),
-                CardGradStart: Hex("#BF1E293B"),         // Frosted Gunmetal 75%
-                CardGradEnd: Hex("#D90F172A"),           // Deep Armor Slate
-                CardBorderGradStart: Hex("#9900F0FF"),   // Arc Tech Cyan border highlight
-                CardBorderGradEnd: Hex("#888B5CF6"),     // Cosmic Purple border edge
-                SunkenBg: Hex("#0B1220"),
-                SunkenBorderStart: Hex("#5500F0FF"),
-                SunkenBorderEnd: Hex("#448B5CF6"),
-                ButtonGradStart: Hex("#1E293B"),
-                ButtonGradEnd: Hex("#0F172A"),
-                ButtonBorderStart: Hex("#6600F0FF"),
-                ButtonBorderEnd: Hex("#558B5CF6"),
-                ButtonHoverStart: Hex("#273752"),
-                ButtonHoverEnd: Hex("#16233A"),
-                ButtonPressedStart: Hex("#080D18"),
-                ButtonPressedEnd: Hex("#101A2D"),
-                Primary: Hex("#00F0FF"),                 // Arc Tech Cyan
-                PrimaryDark: Hex("#0F172A"),
-                PrimaryLight: Hex("#38BDF8"),            // Electric Blue-Cyan
-                AccentCyan: Hex("#00F0FF"),              // Arc Tech Cyan
-                AccentTeal: Hex("#FACC15"),              // Power Surge Gold
-                AccentBlue: Hex("#8B5CF6"),              // Cosmic Purple
+                AppBg: Hex("#0A0D10"),                 // Los Santos Asphalt Night
+                HeaderBg: Hex("#11161B"),              // Matte Pause Header Charcoal
+                Card: Hex("#141A20"),                  // Armored HUD Slate
+                CardBorder: Hex("#6622C55E"),            // Money Emerald Micro-Border
+                SurfaceDark: Hex("#0D1216"),           // Recessed Charcoal
+                BorderColor: Hex("#2A3B34"),
+                ToolbarBg: Hex("#192229"),
+                CardGradStart: Hex("#1B232B"),
+                CardGradEnd: Hex("#0E1318"),
+                CardBorderGradStart: Hex("#AA22C55E"),   // Grove Emerald Trim
+                CardBorderGradEnd: Hex("#8838BDF8"),     // Coast Cyan Trim
+                SunkenBg: Hex("#070A0D"),
+                SunkenBorderStart: Hex("#8822C55E"),
+                SunkenBorderEnd: Hex("#66FACC15"),
+                ButtonGradStart: Hex("#1F2A33"),
+                ButtonGradEnd: Hex("#12181E"),
+                ButtonBorderStart: Hex("#8822C55E"),
+                ButtonBorderEnd: Hex("#6638BDF8"),
+                ButtonHoverStart: Hex("#293844"),
+                ButtonHoverEnd: Hex("#19222B"),
+                ButtonPressedStart: Hex("#0B0F13"),
+                ButtonPressedEnd: Hex("#161E26"),
+                Primary: Hex("#22C55E"),                 // GTA Money Green
+                PrimaryDark: Hex("#0C2618"),
+                PrimaryLight: Hex("#F8FAFC"),            // Crisp White Button/Label Text
+                AccentCyan: Hex("#4ADE80"),              // Bright Grove Green Accent
+                AccentTeal: Hex("#FACC15"),              // Wanted Star Gold
+                AccentBlue: Hex("#38BDF8"),              // Michael / Coast Sky Blue
+                PrimaryText: Hex("#FFFFFF"),
+                SecondaryText: Hex("#D1D9E0"),
+                MutedText: Hex("#8B99A8"),
+                Selection: Hex("#122D21"),
+                Hover: Hex("#182522"),
+                Danger: Hex("#EF4444"),                  // Wasted / 5-Star Crimson
+                DangerHover: Hex("#DC2626"),
+                DangerBg: Hex("#2A1014"),
+                DangerBorder: Hex("#EF4444"),
+                Success: Hex("#22C55E"),
+                SuccessHover: Hex("#4ADE80"),
+                AccentGradStart: Hex("#22C55E"),         // Cash Green -> Emerald -> Coast Teal
+                AccentGradEnd: Hex("#0D9488"),
+                AccentGradHoverStart: Hex("#4ADE80"),
+                AccentGradHoverEnd: Hex("#14B8A6"),
+                AccentForeground: Hex("#05140B")),
+
+            // 1. Cyberpunk 2077 (Night City: Obsidian + Electric Yellow + Samurai Crimson + Netrunner Cyan)
+            ["Cyberpunk 2077"] = new ThemePalette(
+                IsDark: true,
+                AppBg: Hex("#08090F"),                 // Night City Obsidian
+                HeaderBg: Hex("#10121E"),              // Arasaka Header Slate
+                Card: Hex("#131624"),                  // Cyberdeck Surface
+                CardBorder: Hex("#66FCEE09"),            // Electric Yellow Rim
+                SurfaceDark: Hex("#0B0C16"),           // Recessed Asphalt
+                BorderColor: Hex("#2E334D"),
+                ToolbarBg: Hex("#181C2E"),
+                CardGradStart: Hex("#1A1E30"),
+                CardGradEnd: Hex("#0D0F1A"),
+                CardBorderGradStart: Hex("#CCFCEE09"),   // Cyberpunk Yellow
+                CardBorderGradEnd: Hex("#99FF003C"),     // Samurai Crimson
+                SunkenBg: Hex("#06070C"),
+                SunkenBorderStart: Hex("#88FCEE09"),
+                SunkenBorderEnd: Hex("#7700F0FF"),
+                ButtonGradStart: Hex("#1F243B"),
+                ButtonGradEnd: Hex("#121524"),
+                ButtonBorderStart: Hex("#99FCEE09"),
+                ButtonBorderEnd: Hex("#77FF003C"),
+                ButtonHoverStart: Hex("#2A304E"),
+                ButtonHoverEnd: Hex("#181D32"),
+                ButtonPressedStart: Hex("#090B12"),
+                ButtonPressedEnd: Hex("#141828"),
+                Primary: Hex("#FCEE09"),                 // Night City Electric Yellow
+                PrimaryDark: Hex("#242105"),
+                PrimaryLight: Hex("#F8FAFC"),
+                AccentCyan: Hex("#00F0FF"),              // Netrunner Ice Cyan
+                AccentTeal: Hex("#FCEE09"),              // Electric Yellow
+                AccentBlue: Hex("#FF003C"),              // Samurai Crimson
                 PrimaryText: Hex("#F8FAFC"),
                 SecondaryText: Hex("#CBD5E1"),
-                MutedText: Hex("#94A3B8"),
-                Selection: Hex("#132A4A"),
-                Hover: Hex("#19263D"),
-                Danger: Hex("#EF4444"),                  // Vanguard Crimson
-                DangerHover: Hex("#DC2626"),
-                DangerBg: Hex("#2A1215"),
-                DangerBorder: Hex("#EF4444"),
-                Success: Hex("#00F0FF"),                 // Active Arc Cyan
+                MutedText: Hex("#8B95B2"),
+                Selection: Hex("#262208"),
+                Hover: Hex("#1D2136"),
+                Danger: Hex("#FF003C"),                  // Samurai Crimson
+                DangerHover: Hex("#E11D48"),
+                DangerBg: Hex("#2D0814"),
+                DangerBorder: Hex("#FF003C"),
+                Success: Hex("#00F0FF"),
                 SuccessHover: Hex("#38BDF8"),
-                AccentGradStart: Hex("#00F0FF"),         // Hero Strike: Arc Cyan -> Electric Blue
-                AccentGradEnd: Hex("#2563EB"),
-                AccentGradHoverStart: Hex("#38BDF8"),
-                AccentGradHoverEnd: Hex("#3B82F6"),
-                AccentForeground: Hex("#080C14")),
+                AccentGradStart: Hex("#FCEE09"),         // Electric Yellow -> Cyan
+                AccentGradEnd: Hex("#00E5FF"),
+                AccentGradHoverStart: Hex("#FEF08A"),
+                AccentGradHoverEnd: Hex("#38BDF8"),
+                AccentForeground: Hex("#08090F")),
+
+            // 2. Modern Warfare (NVG Tactical: Matte Charcoal + Phosphor Green + Desert Sand Amber)
+            ["Modern Warfare"] = new ThemePalette(
+                IsDark: true,
+                AppBg: Hex("#0C0F0D"),                 // Matte Tactical Obsidian
+                HeaderBg: Hex("#131814"),              // Olive Gunmetal Deck
+                Card: Hex("#161D18"),                  // Tactical Armor Plate
+                CardBorder: Hex("#5522C55E"),            // NVG Green Seam
+                SurfaceDark: Hex("#0E1310"),           // Dark Olive Well
+                BorderColor: Hex("#29382D"),
+                ToolbarBg: Hex("#1C261F"),
+                CardGradStart: Hex("#1D2620"),
+                CardGradEnd: Hex("#101511"),
+                CardBorderGradStart: Hex("#9939FF14"),   // Phosphor Green Rim
+                CardBorderGradEnd: Hex("#88D9A05B"),     // Desert Sand Amber Rim
+                SunkenBg: Hex("#080B09"),
+                SunkenBorderStart: Hex("#7722C55E"),
+                SunkenBorderEnd: Hex("#66D9A05B"),
+                ButtonGradStart: Hex("#232F26"),
+                ButtonGradEnd: Hex("#141C16"),
+                ButtonBorderStart: Hex("#7722C55E"),
+                ButtonBorderEnd: Hex("#66D9A05B"),
+                ButtonHoverStart: Hex("#2D3D31"),
+                ButtonHoverEnd: Hex("#1A241D"),
+                ButtonPressedStart: Hex("#0B0F0C"),
+                ButtonPressedEnd: Hex("#18201A"),
+                Primary: Hex("#22C55E"),                 // NVG Phosphor Green
+                PrimaryDark: Hex("#0C2412"),
+                PrimaryLight: Hex("#F1F5F2"),
+                AccentCyan: Hex("#39FF14"),              // NVG Active Green
+                AccentTeal: Hex("#D9A05B"),              // Desert Sand Amber
+                AccentBlue: Hex("#60A5FA"),              // Blue-Force Tracker
+                PrimaryText: Hex("#F3F7F4"),
+                SecondaryText: Hex("#C2D1C6"),
+                MutedText: Hex("#839488"),
+                Selection: Hex("#142E1B"),
+                Hover: Hex("#1A261E"),
+                Danger: Hex("#EF4444"),                  // Hostile Contact Crimson
+                DangerHover: Hex("#DC2626"),
+                DangerBg: Hex("#2A1010"),
+                DangerBorder: Hex("#EF4444"),
+                Success: Hex("#39FF14"),
+                SuccessHover: Hex("#4ADE80"),
+                AccentGradStart: Hex("#22C55E"),         // NVG Green -> Tactical Amber
+                AccentGradEnd: Hex("#D9A05B"),
+                AccentGradHoverStart: Hex("#4ADE80"),
+                AccentGradHoverEnd: Hex("#F59E0B"),
+                AccentForeground: Hex("#08110A")),
+
+            // 3. F1 Telemetry (Pit-Wall Carbon + Fastest-Lap Sector Purple + Timing Teal + Racing Red)
+            ["F1 Telemetry"] = new ThemePalette(
+                IsDark: true,
+                AppBg: Hex("#0B0C10"),                 // Pit-Wall Carbon Fiber
+                HeaderBg: Hex("#12141B"),              // Race Control Header
+                Card: Hex("#151821"),                  // Telemetry Slate
+                CardBorder: Hex("#66A855F7"),            // Purple Sector Border
+                SurfaceDark: Hex("#0E1016"),           // Recessed Carbon
+                BorderColor: Hex("#2C3142"),
+                ToolbarBg: Hex("#1B1F2B"),
+                CardGradStart: Hex("#1C202B"),
+                CardGradEnd: Hex("#101219"),
+                CardBorderGradStart: Hex("#AAE10600"),   // F1 Racing Scarlet
+                CardBorderGradEnd: Hex("#99A855F7"),     // Purple Sector Highlight
+                SunkenBg: Hex("#07080B"),
+                SunkenBorderStart: Hex("#88A855F7"),
+                SunkenBorderEnd: Hex("#7700D2BE"),
+                ButtonGradStart: Hex("#222634"),
+                ButtonGradEnd: Hex("#141720"),
+                ButtonBorderStart: Hex("#88A855F7"),
+                ButtonBorderEnd: Hex("#6600D2BE"),
+                ButtonHoverStart: Hex("#2D3345"),
+                ButtonHoverEnd: Hex("#1A1E2A"),
+                ButtonPressedStart: Hex("#0A0C11"),
+                ButtonPressedEnd: Hex("#181C27"),
+                Primary: Hex("#E10600"),                 // F1 Scarlet
+                PrimaryDark: Hex("#2B0709"),
+                PrimaryLight: Hex("#F8FAFC"),
+                AccentCyan: Hex("#00D2BE"),              // Petronas Timing Teal
+                AccentTeal: Hex("#A855F7"),              // Fastest-Lap Purple Sector
+                AccentBlue: Hex("#22C55E"),              // Personal Best Green Sector
+                PrimaryText: Hex("#FFFFFF"),
+                SecondaryText: Hex("#D1D5DB"),
+                MutedText: Hex("#8A93A6"),
+                Selection: Hex("#231538"),
+                Hover: Hex("#1C1F2B"),
+                Danger: Hex("#E10600"),                  // Red Flag Scarlet
+                DangerHover: Hex("#B91C1C"),
+                DangerBg: Hex("#2D090A"),
+                DangerBorder: Hex("#E10600"),
+                Success: Hex("#00D2BE"),
+                SuccessHover: Hex("#2DD4BF"),
+                AccentGradStart: Hex("#E10600"),         // Scarlet -> Purple Sector -> Timing Teal
+                AccentGradEnd: Hex("#A855F7"),
+                AccentGradHoverStart: Hex("#EF4444"),
+                AccentGradHoverEnd: Hex("#00D2BE"),
+                AccentForeground: Hex("#FFFFFF")),
 
             // 1. Dark Precision
             ["Dark Precision"] = new ThemePalette(
@@ -810,7 +957,7 @@ namespace ModelCopier.Services
 
         public static event Action? ThemeChanged;
 
-        public static string CurrentTheme { get; private set; } = "Superhero Alliance";
+        public static string CurrentTheme { get; private set; } = "Grand Theft Auto";
 
         public static bool IsCurrentThemeDark { get; private set; } = true;
 
@@ -821,6 +968,10 @@ namespace ModelCopier.Services
 
             var palette = Palettes[resolvedName];
             IsCurrentThemeDark = palette.IsDark;
+            bool isGta = resolvedName.Equals("Grand Theft Auto", StringComparison.OrdinalIgnoreCase);
+            bool isCyberpunk = resolvedName.Equals("Cyberpunk 2077", StringComparison.OrdinalIgnoreCase);
+            bool isMw = resolvedName.Equals("Modern Warfare", StringComparison.OrdinalIgnoreCase);
+            bool isF1 = resolvedName.Equals("F1 Telemetry", StringComparison.OrdinalIgnoreCase);
 
             SetSolid("AppBgBrush", palette.AppBg);
             SetSolid("HeaderBgBrush", palette.HeaderBg);
@@ -864,26 +1015,56 @@ namespace ModelCopier.Services
             SetSolid("SuccessBrush", palette.Success);
             SetSolid("SuccessHoverBrush", palette.SuccessHover);
 
-            SetLinear("AccentGradientBrush", palette.AccentGradStart, palette.AccentGradEnd);
+            if (isGta)
+                SetTriGradient("AccentGradientBrush", Hex("#4ADE80"), Hex("#22C55E"), Hex("#14B8A6"));
+            else if (isCyberpunk)
+                SetTriGradient("AccentGradientBrush", Hex("#FCEE09"), Hex("#F59E0B"), Hex("#00E5FF"));
+            else if (isMw)
+                SetTriGradient("AccentGradientBrush", Hex("#39FF14"), Hex("#22C55E"), Hex("#D9A05B"));
+            else if (isF1)
+                SetTriGradient("AccentGradientBrush", Hex("#E10600"), Hex("#A855F7"), Hex("#00D2BE"));
+            else
+                SetLinear("AccentGradientBrush", palette.AccentGradStart, palette.AccentGradEnd);
+
             SetLinear("AccentGradientHoverBrush", palette.AccentGradHoverStart, palette.AccentGradHoverEnd);
             SetSolid("AccentForegroundBrush", palette.AccentForeground);
 
             if (Application.Current != null)
             {
                 bool isSketch = resolvedName.Equals("Sketchbook Ink", StringComparison.OrdinalIgnoreCase);
-                bool isHud = resolvedName.Equals("Superhero Alliance", StringComparison.OrdinalIgnoreCase)
+                bool isGameHud = isGta || isCyberpunk || isMw || isF1;
+                bool isHud = isGameHud
                           || resolvedName.Equals("Tron Tactical", StringComparison.OrdinalIgnoreCase);
 
                 SetSolid("HudBracketBrush", isHud ? palette.AccentCyan : Colors.Transparent);
+                Application.Current.Resources["GameAccentStripeVisibility"] = isGameHud ? Visibility.Visible : Visibility.Collapsed;
+                if (isCyberpunk)
+                    SetTriGradient("GameAccentStripeBrush", Hex("#FCEE09"), Hex("#FF003C"), Hex("#00F0FF"));
+                else if (isMw)
+                    SetTriGradient("GameAccentStripeBrush", Hex("#22C55E"), Hex("#39FF14"), Hex("#D9A05B"));
+                else if (isF1)
+                    SetTriGradient("GameAccentStripeBrush", Hex("#E10600"), Hex("#A855F7"), Hex("#00D2BE"));
+                else
+                    SetTriGradient("GameAccentStripeBrush", Hex("#22C55E"), Hex("#FACC15"), Hex("#38BDF8"));
+
+                SetSolid("DataGridBgBrush", palette.Card);
+                SetSolid("DataGridRowBgBrush", palette.Card);
+                SetSolid("DataGridAltRowBgBrush", palette.ToolbarBg);
+                Application.Current.Resources["DataGridSelectedBorderThickness"] = new Thickness(
+                    isGameHud ? 1.5 : 2.0,
+                    isGameHud ? 1.5 : 0.0,
+                    isGameHud ? 1.5 : 0.0,
+                    isGameHud ? 1.5 : 0.0);
+
                 Application.Current.Resources["AppFontFamily"] = new FontFamily(isSketch ? "Ink Free, Segoe Print, Segoe UI" : "Segoe UI");
                 Application.Current.Resources["DisplayFontFamily"] = new FontFamily(
                     isSketch ? "Ink Free, Segoe Print, Segoe UI"
                              : (isHud ? "Bahnschrift SemiBold, Segoe UI" : "Segoe UI"));
                 Application.Current.Resources["CardStrokeThickness"] = new Thickness(isSketch ? 2.0 : 1.0);
                 Application.Current.Resources["ButtonStrokeThickness"] = new Thickness(isSketch ? 1.6 : 1.0);
-                Application.Current.Resources["CardCornerRadius"] = new CornerRadius(isHud ? 3 : 14);
-                Application.Current.Resources["SunkenCornerRadius"] = new CornerRadius(isHud ? 2 : 10);
-                Application.Current.Resources["ButtonCornerRadius"] = new CornerRadius(isHud ? 2 : 8);
+                Application.Current.Resources["CardCornerRadius"] = new CornerRadius(isHud ? 4 : 14);
+                Application.Current.Resources["SunkenCornerRadius"] = new CornerRadius(isHud ? 3 : 10);
+                Application.Current.Resources["ButtonCornerRadius"] = new CornerRadius(isHud ? 3 : 8);
                 Application.Current.Resources["PillCornerRadius"] = new CornerRadius(isHud ? 3 : 14);
             }
 
@@ -894,7 +1075,7 @@ namespace ModelCopier.Services
         public static string ResolveThemeName(string? themeName)
         {
             if (string.IsNullOrWhiteSpace(themeName))
-                return "Superhero Alliance";
+                return "Grand Theft Auto";
 
             if (themeName.Equals("Nordic Style", StringComparison.OrdinalIgnoreCase))
                 return "Nordic Steel";
@@ -902,7 +1083,7 @@ namespace ModelCopier.Services
             if (Palettes.ContainsKey(themeName))
                 return themeName;
 
-            return "Superhero Alliance";
+            return "Grand Theft Auto";
         }
 
         public static void ApplyWindowTitlebarTheme(Window window)
@@ -970,6 +1151,24 @@ namespace ModelCopier.Services
                 GradientStops = new GradientStopCollection
                 {
                     new GradientStop(start, 0.0),
+                    new GradientStop(end, 1.0)
+                }
+            };
+            gradient.Freeze();
+            Application.Current.Resources[key] = gradient;
+        }
+
+        private static void SetTriGradient(string key, Color start, Color middle, Color end)
+        {
+            if (Application.Current == null) return;
+            var gradient = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
+                GradientStops = new GradientStopCollection
+                {
+                    new GradientStop(start, 0.0),
+                    new GradientStop(middle, 0.52),
                     new GradientStop(end, 1.0)
                 }
             };

@@ -5,9 +5,6 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/HeroIcons.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
 
         <!-- ═══════════════════════════════════════════════════════════════
              CONVERTERS
@@ -106,17 +103,28 @@
             <GradientStop Color="#5EEAD4" Offset="1.0"/>
         </LinearGradientBrush>
 
-        <SolidColorBrush x:Key="AccentForegroundBrush" Color="#080C14"/>
-        <SolidColorBrush x:Key="HudBracketBrush" Color="#00F0FF"/>
+        <SolidColorBrush x:Key="AccentForegroundBrush" Color="#05140B"/>
+        <SolidColorBrush x:Key="HudBracketBrush" Color="#4ADE80"/>
+        <Visibility x:Key="GameAccentStripeVisibility">Visible</Visibility>
+        <LinearGradientBrush x:Key="GameAccentStripeBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#22C55E" Offset="0.0"/>
+            <GradientStop Color="#FACC15" Offset="0.52"/>
+            <GradientStop Color="#38BDF8" Offset="1.0"/>
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="DataGridBgBrush" Color="#130B26"/>
+        <SolidColorBrush x:Key="DataGridRowBgBrush" Color="#130B26"/>
+        <SolidColorBrush x:Key="DataGridAltRowBgBrush" Color="#1A0F33"/>
+        <Thickness x:Key="DataGridSelectedBorderThickness">1.5</Thickness>
 
         <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
-        <FontFamily x:Key="DisplayFontFamily">Bahnschrift SemiBold, Segoe UI</FontFamily>
+        <FontFamily x:Key="DisplayFontFamily">Segoe UI</FontFamily>
         <Thickness x:Key="CardStrokeThickness">1</Thickness>
         <Thickness x:Key="ButtonStrokeThickness">1</Thickness>
-        <CornerRadius x:Key="CardCornerRadius">3</CornerRadius>
-        <CornerRadius x:Key="SunkenCornerRadius">2</CornerRadius>
-        <CornerRadius x:Key="ButtonCornerRadius">2</CornerRadius>
-        <CornerRadius x:Key="PillCornerRadius">3</CornerRadius>
+        <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
+        <CornerRadius x:Key="SunkenCornerRadius">10</CornerRadius>
+        <CornerRadius x:Key="ButtonCornerRadius">8</CornerRadius>
+        <CornerRadius x:Key="PillCornerRadius">14</CornerRadius>
 
         <!-- ═══════════════════════════════════════════════════════════════
              GLOBAL CRISP TEXT & PIXEL GRID RENDERING (Fix Blurry Fonts)
@@ -160,39 +168,6 @@
             <Setter Property="BorderBrush"     Value="{DynamicResource NeumorphicSunkenBorderBrush}"/>
             <Setter Property="BorderThickness" Value="{DynamicResource ButtonStrokeThickness}"/>
             <Setter Property="CornerRadius"    Value="{DynamicResource SunkenCornerRadius}"/>
-        </Style>
-
-        <!-- Realistic Hero Icon Image Style (High-Quality Scaling + Hover Energy Glow) -->
-        <Style x:Key="HeroIconImageStyle" TargetType="Image">
-            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#00F0FF" Opacity="0.9"/>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Hero Vector Icon Hover-Glow Interaction -->
-        <Style x:Key="HeroIconPathStyle" TargetType="Path">
-            <Setter Property="StrokeThickness" Value="1.85"/>
-            <Setter Property="StrokeStartLineCap" Value="Round"/>
-            <Setter Property="StrokeEndLineCap" Value="Round"/>
-            <Setter Property="StrokeLineJoin" Value="Miter"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#00F0FF" Opacity="0.85"/>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <!-- ═══════════════════════════════════════════════════════════════
@@ -284,11 +259,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentGradientHoverBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="#00F0FF" Opacity="0.55"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBlueBrush}"/>
@@ -513,11 +483,6 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentGradientHoverBrush}"/>
-                                <Setter TargetName="bd" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#00F0FF" Opacity="0.6"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBlueBrush}"/>
@@ -763,13 +728,13 @@
              DATAGRID (BuildSmith Dark Slate)
         ════════════════════════════════════════════════════════════════ -->
         <Style TargetType="DataGrid">
-            <Setter Property="Background"             Value="{DynamicResource CardBrush}"/>
+            <Setter Property="Background"             Value="{DynamicResource DataGridBgBrush}"/>
             <Setter Property="BorderBrush"            Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness"        Value="0"/>
             <Setter Property="GridLinesVisibility"    Value="Horizontal"/>
             <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderColorBrush}"/>
-            <Setter Property="RowBackground"          Value="{DynamicResource CardBrush}"/>
-            <Setter Property="AlternatingRowBackground" Value="{DynamicResource ToolbarBgBrush}"/>
+            <Setter Property="RowBackground"          Value="{DynamicResource DataGridRowBgBrush}"/>
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource DataGridAltRowBgBrush}"/>
             <Setter Property="SelectionMode"          Value="Single"/>
             <Setter Property="AutoGenerateColumns"    Value="False"/>
             <Setter Property="CanUserAddRows"         Value="False"/>
@@ -799,7 +764,7 @@
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="{DynamicResource SelectionBrush}"/>
                     <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}"/>
-                    <Setter Property="BorderThickness" Value="2,0,0,0"/>
+                    <Setter Property="BorderThickness" Value="{DynamicResource DataGridSelectedBorderThickness}"/>
                 </Trigger>
                 <MultiTrigger>
                     <MultiTrigger.Conditions>
@@ -842,14 +807,13 @@
         </Style>
 
         <!-- ═══════════════════════════════════════════════════════════════
-             SUPERHERO ALLIANCE PROGRESSBAR
-             Iron Man Repulsor Beam + Hawkeye Arrow Tip + Web Track + 6 Hero Emblems
+             PROGRESSBAR (Sleek Nitrous / Accent Gradient Progress Bar)
         ════════════════════════════════════════════════════════════════ -->
         <Style TargetType="ProgressBar">
-            <Setter Property="Height"          Value="30"/>
+            <Setter Property="Height"          Value="14"/>
             <Setter Property="Foreground"      Value="{DynamicResource AccentCyanBrush}"/>
             <Setter Property="Background"      Value="{DynamicResource NeumorphicSunkenBrush}"/>
-            <Setter Property="BorderBrush"     Value="{DynamicResource AccentCyanBrush}"/>
+            <Setter Property="BorderBrush"     Value="{DynamicResource BorderColorBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -861,103 +825,10 @@
                                 CornerRadius="{DynamicResource SunkenCornerRadius}"
                                 ClipToBounds="True">
                             <Grid>
-                                <!-- Layer 1: Spider-Man's Web Track Lattice -->
-                                <Rectangle Opacity="0.28" IsHitTestVisible="False">
-                                    <Rectangle.Fill>
-                                        <DrawingBrush Viewport="0,0,34,30" ViewportUnits="Absolute" TileMode="Tile">
-                                            <DrawingBrush.Drawing>
-                                                <DrawingGroup>
-                                                    <GeometryDrawing>
-                                                        <GeometryDrawing.Pen>
-                                                            <Pen Brush="#60A5FA" Thickness="0.8"/>
-                                                        </GeometryDrawing.Pen>
-                                                        <GeometryDrawing.Geometry>
-                                                            <GeometryGroup>
-                                                                <LineGeometry StartPoint="0,15" EndPoint="34,15"/>
-                                                                <LineGeometry StartPoint="17,0" EndPoint="17,30"/>
-                                                                <LineGeometry StartPoint="0,0" EndPoint="34,30"/>
-                                                                <LineGeometry StartPoint="34,0" EndPoint="0,30"/>
-                                                                <EllipseGeometry Center="17,15" RadiusX="7" RadiusY="6"/>
-                                                                <EllipseGeometry Center="17,15" RadiusX="13" RadiusY="11"/>
-                                                            </GeometryGroup>
-                                                        </GeometryDrawing.Geometry>
-                                                    </GeometryDrawing>
-                                                </DrawingGroup>
-                                            </DrawingBrush.Drawing>
-                                        </DrawingBrush>
-                                    </Rectangle.Fill>
-                                </Rectangle>
-
-                                <!-- Layer 2: Iron Man's Repulsor Beam + Hawkeye's Leading Broadhead Arrowhead -->
-                                <Grid x:Name="PART_Indicator" ClipToBounds="True" HorizontalAlignment="Left">
-                                    <Border CornerRadius="2" Margin="0,2">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="#2200F0FF" Offset="0.0"/>
-                                                <GradientStop Color="#CC00F0FF" Offset="0.22"/>
-                                                <GradientStop Color="#FFF8FAFC" Offset="0.50"/>
-                                                <GradientStop Color="#CC00F0FF" Offset="0.78"/>
-                                                <GradientStop Color="#222563EB" Offset="1.0"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="14" ShadowDepth="0" Color="#00F0FF" Opacity="0.8"/>
-                                        </Border.Effect>
-                                        <!-- Hawkeye's Arrow Tip Leading the Beam -->
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,1,0">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M1,12 H17" Stroke="#A78BFA" StrokeThickness="2.2" StrokeStartLineCap="Round"/>
-                                                <Path Data="M1,9 L5,12 L1,15" Stroke="#C084FC" StrokeThickness="1.8" StrokeLineJoin="Miter"/>
-                                                <Path Data="M22,12 L12,7 L15,12 L12,17 Z" Fill="#FACC15" Stroke="#FFFFFF" StrokeThickness="0.9"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                    </Border>
-                                </Grid>
-
-                                <!-- Layer 3: Six Realistic Superhero Milestone Icons Along Progress Track -->
-                                <UniformGrid Rows="1" Columns="6" IsHitTestVisible="False" VerticalAlignment="Center">
-                                    <!-- 1. Iron Man's Arc Reactor & Repulsor Beam -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#00F0FF" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Iron Man Repulsor Beam">
-                                        <Image Source="{StaticResource HeroArcReactorIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-
-                                    <!-- 2. Hawkeye's Broadhead Arrows -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#8B5CF6" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Hawkeye's Arrows">
-                                        <Image Source="{StaticResource HeroHawkeyeArrowIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-
-                                    <!-- 3. Spider-Man's Web & Crest -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#EF4444" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Spider-Man's Web">
-                                        <Image Source="{StaticResource HeroSpiderWebIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-
-                                    <!-- 4. Captain America's Shield -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#38BDF8" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Captain's Shield">
-                                        <Image Source="{StaticResource HeroShieldIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-
-                                    <!-- 5. Batman's Armored Bat Logo -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#FACC15" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Batman Bat Emblem">
-                                        <Image Source="{StaticResource HeroBatLogoIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-
-                                    <!-- 6. Thor's Mjolnir -->
-                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Background="#D8080C14" BorderBrush="#00F0FF" BorderThickness="1"
-                                            CornerRadius="2" Padding="2" ToolTip="Thor's Mjolnir">
-                                        <Image Source="{StaticResource HeroMjolnirIcon}" Width="20" Height="20" Style="{StaticResource HeroIconImageStyle}"/>
-                                    </Border>
-                                </UniformGrid>
+                                <Border x:Name="PART_Indicator"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="{DynamicResource SunkenCornerRadius}"
+                                        Background="{DynamicResource AccentGradientBrush}"/>
                             </Grid>
                         </Border>
                     </ControlTemplate>

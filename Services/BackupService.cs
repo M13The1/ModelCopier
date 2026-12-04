@@ -1297,5 +1297,135 @@ namespace ModelCopier.Services
             }
             catch { }
         }
+
+        /// <summary>Parses structured audit history blocks from Records.txt (newest first).</summary>
+        public static List<ReplicationRecordItem> ParseRecords(string recordFilePath, IEnumerable<ModelEntry>? knownModels = null)
+        {
+            var items = new List<ReplicationRecordItem>();
+            if (string.IsNullOrWhiteSpace(recordFilePath) || !File.Exists(recordFilePath))
+                return items;
+
+            var modelsList = knownModels?.ToList() ?? new List<ModelEntry>();
+
+            try
+            {
+                string content = File.ReadAllText(recordFilePath);
+                string[] blocks = content.Split(
+                    new[] { "----------------------------------------------------------------------" },
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (string raw in blocks)
+                {
+                    string trimmed = raw.Trim();
+                    if (string.IsNullOrWhiteSpace(trimmed)) continue;
+
+                    DateTime timestamp = DateTime.MinValue;
+                    bool isIncremental = false;
+                    string userName = string.Empty;
+                    string modelName = string.Empty;
+                    string destination = string.Empty;
+                    string duration = "—";
+                    string skipped = string.Empty;
+                    string updated = string.Empty;
+                    string renamed = string.Empty;
+
+                    foreach (string rawLine in trimmed.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+                    {
+                        string line = rawLine.Trim();
+                        if (line.StartsWith("[INCREMENTAL SYNC] Timestamp:", StringComparison.OrdinalIgnoreCase))
+                        {
+                            isIncremental = true;
+                            DateTime.TryParse(line["[INCREMENTAL SYNC] Timestamp:".Length..].Trim(), out timestamp);
+                        }
+                        else if (line.StartsWith("Timestamp", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            DateTime.TryParse(line[(line.IndexOf(':') + 1)..].Trim(), out timestamp);
+                        }
+                        else if (line.StartsWith("UserName", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            userName = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Model", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            modelName = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Destination", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            destination = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Time taken", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            duration = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Files Updated", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            updated = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Files skipped", StringComparison.OrdinalIgnoreCase) && line.Contains(':'))
+                        {
+                            skipped = line[(line.IndexOf(':') + 1)..].Trim();
+                        }
+                        else if (line.StartsWith("Renamed database files", StringComparison.OrdinalIgnoreCase))
+                        {
+                            renamed = line;
+                        }
+                    }
+
+                    if (string.IsNullOrWhiteSpace(modelName) && timestamp == DateTime.MinValue)
+                        continue;
+
+                    string recType = "Backup";
+                    if (isIncremental)
+                    {
+                        recType = "Incremental";
+                    }
+                    else if (!string.IsNullOrWhiteSpace(destination))
+                    {
+                        var matched = modelsList.FirstOrDefault(m =>
+                            (!string.IsNullOrWhiteSpace(m.ReserveTargetPath) && destination.StartsWith(m.ReserveTargetPath, StringComparison.OrdinalIgnoreCase)) ||
+                            (!string.IsNullOrWhiteSpace(m.CheckerTargetPath) && destination.StartsWith(m.CheckerTargetPath, StringComparison.OrdinalIgnoreCase)));
+
+                        if (matched != null)
+                        {
+                            if (!string.IsNullOrWhiteSpace(matched.ReserveTargetPath) &&
+                                destination.StartsWith(matched.ReserveTargetPath, StringComparison.OrdinalIgnoreCase))
+                                recType = "Reserve";
+                            else if (!string.IsNullOrWhiteSpace(matched.CheckerTargetPath) &&
+                                destination.StartsWith(matched.CheckerTargetPath, StringComparison.OrdinalIgnoreCase))
+                                recType = "Checker";
+                        }
+                        else if (destination.Contains("Checker", StringComparison.OrdinalIgnoreCase))
+                        {
+                            recType = "Checker";
+                        }
+                        else if (destination.Contains("Reserve", StringComparison.OrdinalIgnoreCase))
+                        {
+                            recType = "Reserve";
+                        }
+                    }
+
+                    var summaryParts = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(updated)) summaryParts.Add($"Updated: {updated}");
+                    if (!string.IsNullOrWhiteSpace(renamed)) summaryParts.Add(renamed);
+                    if (!string.IsNullOrWhiteSpace(skipped)) summaryParts.Add($"Skipped: {skipped}");
+
+                    items.Add(new ReplicationRecordItem
+                    {
+                        Timestamp = timestamp,
+                        RecordType = recType,
+                        ModelName = modelName,
+                        UserName = userName,
+                        DestinationPath = destination,
+                        DurationText = duration,
+                        SummaryText = summaryParts.Count > 0 ? string.Join(" • ", summaryParts) : "Completed",
+                        RawBlock = trimmed
+                    });
+                }
+            }
+            catch { }
+
+            items.Reverse(); // Newest entries first
+            return items;
+        }
     }
 }

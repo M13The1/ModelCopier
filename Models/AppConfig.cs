@@ -25,7 +25,13 @@ namespace ModelCopier.Models
         /// <summary>Whether to play a sound chime on backup completion.</summary>
         public bool PlaySoundOnCompletion { get; set; } = true;
 
-        /// <summary>Current active visual theme (defaults to 'Superhero Alliance').</summary>
-        public string CurrentTheme { get; set; } = "Superhero Alliance";
+        /// <summary>Current active visual theme (defaults to 'Grand Theft Auto').</summary>
+        public string CurrentTheme { get; set; } = "Grand Theft Auto";
+
+        /// <summary>When enabled, watches live Tekla model database edits and triggers silent incremental sync.</summary>
+        public bool WatchLiveTeklaSaves { get; set; } = false;
+
+        /// <summary>When enabled, closing or minimizing hides the app to the Windows system tray.</summary>
+        public bool MinimizeToTray { get; set; } = false;
     }
 }

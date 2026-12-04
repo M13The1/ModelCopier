@@ -1,0 +1,261 @@
+<Window x:Class="ModelCopier.Views.HistoryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Replication History &amp; Audit Filter"
+        Icon="pack://application:,,,/Resources/app.ico"
+        Width="980" Height="640"
+        MinWidth="820" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource AppFontFamily}"
+        Background="{DynamicResource AppBgBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Filters -->
+            <RowDefinition Height="*"/>    <!-- History DataGrid + Raw Details -->
+            <RowDefinition Height="Auto"/> <!-- Bottom Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="📄 Raw Records.txt"
+                            Command="{Binding OpenRawFileCommand}"
+                            Style="{DynamicResource SecondaryButtonStyle}"
+                            Padding="10,5"
+                            Margin="0,0,8,0"/>
+                    <Button Content="🔄 Refresh"
+                            Command="{Binding RefreshCommand}"
+                            Style="{DynamicResource SecondaryButtonStyle}"
+                            Padding="10,5"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34"
+                            CornerRadius="{DynamicResource ButtonCornerRadius}"
+                            Background="{DynamicResource NeumorphicSunkenBrush}"
+                            BorderBrush="{DynamicResource NeumorphicButtonBorderBrush}"
+                            BorderThickness="1"
+                            Margin="0,0,12,0">
+                        <TextBlock Text="📜" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="REPLICATION HISTORY &amp; AUDIT LOG"
+                                   FontFamily="{DynamicResource DisplayFontFamily}"
+                                   FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentCyanBrush}"/>
+                        <TextBlock Text="{Binding SummaryLine}"
+                                   FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Audit Filters Bar -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceDarkBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="18,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Search Filter -->
+                <Border Grid.Column="0"
+                        Style="{DynamicResource NeumorphicSunkenBorderStyle}"
+                        Padding="10,4"
+                        Margin="0,0,10,0">
+                    <Grid>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="11.5"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                 CaretBrush="{DynamicResource AccentCyanBrush}"
+                                 VerticalContentAlignment="Center"/>
+                        <TextBlock Text="Filter by model, path, user, timestamp, or skipped/updated details…"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   IsHitTestVisible="False"
+                                   VerticalAlignment="Center"
+                                   Margin="2,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SearchText}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <!-- Type Filter -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="Type:" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox ItemsSource="{Binding TypeFilters}"
+                              SelectedItem="{Binding SelectedTypeFilter, Mode=TwoWay}"
+                              Width="115" Height="28"/>
+                </StackPanel>
+
+                <!-- Model Filter -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="Model:" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox ItemsSource="{Binding ModelFilters}"
+                              SelectedItem="{Binding SelectedModelFilter, Mode=TwoWay}"
+                              Width="185" Height="28"/>
+                </StackPanel>
+
+                <Button Grid.Column="3"
+                        Content="Clear"
+                        Command="{Binding ClearFiltersCommand}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
+                        Padding="10,5"/>
+            </Grid>
+        </Border>
+
+        <!-- Audit Table & Details -->
+        <Grid Grid.Row="2" Margin="16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="130"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{DynamicResource NeumorphicCardBorderStyle}" Margin="0,0,0,10">
+                <DataGrid ItemsSource="{Binding RecordsView}"
+                          SelectedItem="{Binding SelectedRecord, Mode=TwoWay}"
+                          RowStyle="{DynamicResource DataGridRowStyle}"
+                          CellStyle="{DynamicResource DataGridCellStyle}"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Timestamp" Binding="{Binding TimestampDisplay}" Width="145">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="10,7"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Type" Binding="{Binding RecordType}" Width="92">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="8,7"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentTealBrush}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Model" Binding="{Binding ModelName}" Width="170">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="8,7"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Duration" Binding="{Binding DurationText}" Width="96">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="8,7"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentCyanBrush}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Summary" Binding="{Binding SummaryText}" Width="1.2*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="8,7"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryLightBrush}"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Destination" Binding="{Binding DestinationPath}" Width="1.4*">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="8,7"/>
+                                    <Setter Property="FontSize" Value="10.5"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding DestinationPath}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Selected Entry Raw Details -->
+            <Border Grid.Row="1" Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="SELECTED AUDIT ENTRY DETAILS" Style="{DynamicResource FieldLabelStyle}" Margin="0,0,0,4"/>
+                    <TextBox Grid.Row="1"
+                             Text="{Binding SelectedRecord.RawBlock, Mode=OneWay}"
+                             IsReadOnly="True"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             VerticalScrollBarVisibility="Auto"
+                             TextWrapping="Wrap"
+                             FontFamily="Consolas"
+                             FontSize="10.5"
+                             Padding="2"
+                             VerticalContentAlignment="Top"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="18,10">
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Content="📁 Open Destination Folder"
+                        Command="{Binding OpenDestinationCommand}"
+                        Style="{DynamicResource SecondaryButtonStyle}"
+                        Padding="12,6"/>
+                <Button DockPanel.Dock="Right"
+                        Content="Close"
+                        Click="OnClose"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="18,6"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

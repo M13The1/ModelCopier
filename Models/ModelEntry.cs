@@ -25,6 +25,8 @@ namespace ModelCopier.Models
         private string _targetFolderSuffix = "_bak";
         private bool _enableAutoBackup = false;
         private bool _enableIncrementalBackup = false;
+        private bool _isBatchSelected = false;
+        private string _teklaVersionDisplay = "—";
 
         // ── Persisted properties ──────────────────────────────────────────
 
@@ -229,6 +231,20 @@ namespace ModelCopier.Models
         [JsonIgnore]
         public string LastIncrementalBackupDisplay =>
             LastIncrementalBackup?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Never";
+
+        [JsonIgnore]
+        public bool IsBatchSelected
+        {
+            get => _isBatchSelected;
+            set => SetField(ref _isBatchSelected, value);
+        }
+
+        [JsonIgnore]
+        public string TeklaVersionDisplay
+        {
+            get => _teklaVersionDisplay;
+            set => SetField(ref _teklaVersionDisplay, string.IsNullOrWhiteSpace(value) ? "—" : value);
+        }
 
         // ── INotifyPropertyChanged ────────────────────────────────────────
 

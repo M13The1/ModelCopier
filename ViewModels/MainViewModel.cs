@@ -53,12 +53,24 @@ namespace ModelCopier.ViewModels
         // Search & Filter
         private string _searchText = string.Empty;
 
-        // Storage metrics
+        // Storage metrics & Pre-flight Info
         private string _sourceModelSizeText = "—";
         private string _reserveTargetFreeSpaceText = "—";
         private string _checkerTargetFreeSpaceText = "—";
         private string _incrementalTargetFreeSpaceText = "—";
         private string _incrementalDestinationPreview = string.Empty;
+        private string _selectedModelTeklaVersion = "—";
+        private bool   _hasPreFlightSpaceWarning;
+
+        // Live Save Watcher (Debounced FileSystemWatcher)
+        private readonly List<FileSystemWatcher> _saveWatchers = new();
+        private readonly DispatcherTimer _saveWatcherDebounceTimer;
+        private string? _saveWatcherPendingModel;
+        private bool   _isWatchSavesEnabled;
+
+        // System Tray Background Mode
+        private bool _minimizeToTray;
+        public event Action<string, string, bool>? BackgroundNotificationRequested;
 
         // Auto-Backup Timer
         private readonly DispatcherTimer _autoBackupTimer;
@@ -99,10 +111,24 @@ namespace ModelCopier.ViewModels
                                       _ => SelectedModel != null && IsNotBusy);
             DeleteCommand       = new RelayCommand(_ => ExecuteDelete(),
                                       _ => SelectedModel != null && IsNotBusy);
-            CreateBackupCommand = new RelayCommand(_ => ExecuteCreateBackup(isAutomated: false),
-                                      _ => SelectedModel != null
+            CreateBackupCommand = new RelayCommand(_ =>
+                                      {
+                                          if (BatchSelectedCount >= 2)
+                                              _ = ExecuteBatchBackupAsync();
+                                          else
+                                              ExecuteCreateBackup(isAutomated: false);
+                                      },
+                                      _ => (SelectedModel != null || BatchSelectedCount > 0)
                                            && (CreateReserveBackup || CreateCheckerBackup)
                                            && IsNotBusy);
+            ExecuteBatchBackupCommand = new RelayCommand(_ => _ = ExecuteBatchBackupAsync(),
+                                      _ => BatchSelectedCount > 0
+                                           && (CreateReserveBackup || CreateCheckerBackup)
+                                           && IsNotBusy);
+            ClearBatchSelectionCommand = new RelayCommand(_ =>
+            {
+                foreach (var m in Models) m.IsBatchSelected = false;
+            }, _ => BatchSelectedCount > 0);
             CancelBackupCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
 
             SelectDualBackupCommand = new RelayCommand(_ =>
@@ -126,6 +152,7 @@ namespace ModelCopier.ViewModels
 
             OpenConfigFileCommand    = new RelayCommand(_ => OpenFileOrFolder(_configService.ConfigPath));
             OpenRecordsFileCommand   = new RelayCommand(_ => ExecuteOpenRecords());
+            OpenHistoryCommand       = new RelayCommand(_ => ExecuteOpenHistory());
             InquireBackupsCommand    = new RelayCommand(_ => ExecuteInquireBackups(), _ => SelectedModel != null);
             OpenSourceFolderCommand  = new RelayCommand(_ =>
             {
@@ -188,11 +215,20 @@ namespace ModelCopier.ViewModels
             NextQuoteCommand = new RelayCommand(_ => NextQuote());
             NextQuote();
 
+            // Live Save Watcher Debounce Timer (5 seconds after last Tekla file write)
+            _saveWatcherDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _saveWatcherDebounceTimer.Tick += OnSaveWatcherDebounceTick;
+            _isWatchSavesEnabled = _config.WatchLiveTeklaSaves;
+            _minimizeToTray = _config.MinimizeToTray;
+            if (_isWatchSavesEnabled)
+                RefreshLiveSaveWatchers();
+
             // Initialize visual theme
             _selectedTheme = ThemeService.ResolveThemeName(_config.CurrentTheme);
             ThemeService.ApplyTheme(_selectedTheme);
 
             UpdateDestinationPreview();
+            _ = RefreshAllModelTeklaVersionsAsync();
         }
 
         // ── Observable list & Filtered View ──────────────────────────────
@@ -248,18 +284,44 @@ namespace ModelCopier.ViewModels
                     {
                         _includeBakFiles    = _selectedModel.IncludeBakFiles;
                         _targetFolderSuffix = !string.IsNullOrWhiteSpace(_selectedModel.TargetFolderSuffix) ? _selectedModel.TargetFolderSuffix : "_bak";
+                        SelectedModelTeklaVersion = FormatTeklaBadge(_selectedModel.TeklaVersionDisplay);
 
                         OnPropertyChanged(nameof(IncludeBakFiles));
                         OnPropertyChanged(nameof(TargetFolderSuffix));
                     }
+                    else
+                    {
+                        SelectedModelTeklaVersion = "—";
+                    }
 
                     UpdateDestinationPreview();
                     _ = UpdateStorageInfoAsync();
+                    if (_isWatchSavesEnabled && IncrementalSelectedCount == 0)
+                        RefreshLiveSaveWatchers();
                 }
             }
         }
 
         public bool HasSelectedModel => _selectedModel != null;
+
+        public string SelectedModelTeklaVersion
+        {
+            get => _selectedModelTeklaVersion;
+            private set => SetField(ref _selectedModelTeklaVersion, value);
+        }
+
+        public bool HasPreFlightSpaceWarning
+        {
+            get => _hasPreFlightSpaceWarning;
+            private set => SetField(ref _hasPreFlightSpaceWarning, value);
+        }
+
+        public int BatchSelectedCount => Models.Count(m => m.IsBatchSelected);
+        public bool HasBatchSelection => BatchSelectedCount > 0;
+        public string BatchButtonText => $"⚡ Batch ({BatchSelectedCount})";
+        public string ExecuteActionLabel => BatchSelectedCount >= 2
+            ? $"EXECUTE BATCH REPLICATION ({BatchSelectedCount})"
+            : "EXECUTE MODEL REPLICATION";
 
         // ── Storage metrics & Pre-check ──────────────────────────────────
 
@@ -316,15 +378,50 @@ namespace ModelCopier.ViewModels
             long incFree = BackupService.GetDriveFreeSpace(model.IncrementalTargetPath);
             IncrementalTargetFreeSpaceText = incFree >= 0 ? $"{BackupService.FormatBytes(incFree)} free" : "Unknown";
 
-            // Calculate source model size on background thread
+            // Calculate source model size & Tekla version on background thread
             SourceModelSizeText = "Calculating…";
             var options = new BackupOptions { IncludeBakFiles = IncludeBakFiles };
-            long size = await Task.Run(() => BackupService.GetDirectorySize(model.LiveModelPath, options));
+            var (size, teklaVer) = await Task.Run(() =>
+            {
+                long sz = BackupService.GetDirectorySize(model.LiveModelPath, options);
+                string? tv = BackupService.GetModelTeklaVersion(model.LiveModelPath);
+                return (sz, tv);
+            });
+
+            model.TeklaVersionDisplay = string.IsNullOrWhiteSpace(teklaVer) ? "—" : teklaVer;
 
             if (SelectedModel == model)
             {
                 SourceModelSizeText = BackupService.FormatBytes(size);
+                SelectedModelTeklaVersion = FormatTeklaBadge(model.TeklaVersionDisplay);
+                bool lowReserve = CreateReserveBackup && resFree >= 0 && resFree < size;
+                bool lowChecker = CreateCheckerBackup && chkFree >= 0 && chkFree < size;
+                HasPreFlightSpaceWarning = lowReserve || lowChecker;
             }
+        }
+
+        private static string FormatTeklaBadge(string? version) =>
+            string.IsNullOrWhiteSpace(version) || version == "—" ? "No XML" : $"Tekla {version}";
+
+        private async Task RefreshAllModelTeklaVersionsAsync()
+        {
+            var snapshot = Models.ToList();
+            var detected = await Task.Run(() =>
+            {
+                var map = new Dictionary<ModelEntry, string>();
+                foreach (var m in snapshot)
+                {
+                    string? ver = BackupService.GetModelTeklaVersion(m.LiveModelPath);
+                    map[m] = string.IsNullOrWhiteSpace(ver) ? "—" : ver;
+                }
+                return map;
+            });
+
+            foreach (var kv in detected)
+                kv.Key.TeklaVersionDisplay = kv.Value;
+
+            if (SelectedModel != null)
+                SelectedModelTeklaVersion = FormatTeklaBadge(SelectedModel.TeklaVersionDisplay);
         }
 
         // ── Backup options ───────────────────────────────────────────────
@@ -872,7 +969,147 @@ namespace ModelCopier.ViewModels
                 OnPropertyChanged(nameof(IncrementalSelectedCount));
                 OnPropertyChanged(nameof(NextAutoBackupText));
                 OnPropertyChanged(nameof(NextIncrementalSyncText));
+                if (e.PropertyName == nameof(ModelEntry.EnableIncrementalBackup) && IsWatchSavesEnabled)
+                    RefreshLiveSaveWatchers();
             }
+            else if (e.PropertyName == nameof(ModelEntry.IsBatchSelected))
+            {
+                OnPropertyChanged(nameof(BatchSelectedCount));
+                OnPropertyChanged(nameof(HasBatchSelection));
+                OnPropertyChanged(nameof(BatchButtonText));
+                OnPropertyChanged(nameof(ExecuteActionLabel));
+            }
+        }
+
+        // ── Live Save Watcher & Tray Background Mode ─────────────────────
+
+        public bool IsWatchSavesEnabled
+        {
+            get => _isWatchSavesEnabled;
+            set
+            {
+                if (SetField(ref _isWatchSavesEnabled, value))
+                {
+                    _config.WatchLiveTeklaSaves = value;
+                    _configService.Save(_config);
+                    RefreshLiveSaveWatchers();
+                    if (value)
+                    {
+                        ShowToast("Live Save Watcher Active",
+                            $"Monitoring {_saveWatchers.Count} model folder(s) for .db1 save events (5s debounce).");
+                    }
+                    else
+                    {
+                        ShowToast("Live Save Watcher Paused", "Automatic sync on Tekla save has been turned off.");
+                    }
+                }
+            }
+        }
+
+        public bool MinimizeToTray
+        {
+            get => _minimizeToTray;
+            set
+            {
+                if (SetField(ref _minimizeToTray, value))
+                {
+                    _config.MinimizeToTray = value;
+                    _configService.Save(_config);
+                }
+            }
+        }
+
+        private void ClearSaveWatchers()
+        {
+            _saveWatcherDebounceTimer.Stop();
+            _saveWatcherPendingModel = null;
+            foreach (var w in _saveWatchers)
+            {
+                try
+                {
+                    w.EnableRaisingEvents = false;
+                    w.Changed -= OnLiveSaveWatcherEvent;
+                    w.Created -= OnLiveSaveWatcherEvent;
+                    w.Renamed -= OnLiveSaveWatcherRenamedEvent;
+                    w.Dispose();
+                }
+                catch { }
+            }
+            _saveWatchers.Clear();
+        }
+
+        private void RefreshLiveSaveWatchers()
+        {
+            ClearSaveWatchers();
+            if (!_isWatchSavesEnabled) return;
+
+            var targets = Models.Where(m => m.EnableIncrementalBackup && !string.IsNullOrWhiteSpace(m.IncrementalTargetPath)).ToList();
+            if (targets.Count == 0 && SelectedModel != null && !string.IsNullOrWhiteSpace(SelectedModel.IncrementalTargetPath))
+                targets.Add(SelectedModel);
+
+            foreach (var model in targets)
+            {
+                if (!Directory.Exists(model.LiveModelPath)) continue;
+                try
+                {
+                    var watcher = new FileSystemWatcher(model.LiveModelPath)
+                    {
+                        Filter = "*.db1",
+                        IncludeSubdirectories = false,
+                        NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size
+                    };
+                    watcher.Changed += OnLiveSaveWatcherEvent;
+                    watcher.Created += OnLiveSaveWatcherEvent;
+                    watcher.Renamed += OnLiveSaveWatcherRenamedEvent;
+                    watcher.EnableRaisingEvents = true;
+                    _saveWatchers.Add(watcher);
+                }
+                catch { }
+            }
+        }
+
+        private void OnLiveSaveWatcherEvent(object sender, FileSystemEventArgs e) =>
+            HandleLiveWatcherPath(e.FullPath);
+
+        private void OnLiveSaveWatcherRenamedEvent(object sender, RenamedEventArgs e) =>
+            HandleLiveWatcherPath(e.FullPath);
+
+        private void HandleLiveWatcherPath(string fullPath)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath)) return;
+            string ext = Path.GetExtension(fullPath);
+
+            if (!ext.Equals(".db1", StringComparison.OrdinalIgnoreCase)) return;
+
+            var model = Models.FirstOrDefault(m =>
+                !string.IsNullOrWhiteSpace(m.LiveModelPath) &&
+                fullPath.StartsWith(m.LiveModelPath, StringComparison.OrdinalIgnoreCase));
+
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                _saveWatcherPendingModel = model?.Name ?? _saveWatcherPendingModel;
+                _saveWatcherDebounceTimer.Stop();
+                _saveWatcherDebounceTimer.Start();
+            });
+        }
+
+        private void OnSaveWatcherDebounceTick(object? sender, EventArgs e)
+        {
+            _saveWatcherDebounceTimer.Stop();
+            if (!_isWatchSavesEnabled || IsBusy || IsIncrementalBusy) return;
+
+            string pendingName = _saveWatcherPendingModel ?? "Tekla model";
+            _saveWatcherPendingModel = null;
+            StatusMessage = $"Tekla save detected in '{pendingName}' — triggering incremental sync…";
+            _ = ExecuteIncrementalBackupForSelectedModelsAsync(isAutomated: true);
+        }
+
+        public void DisposeRuntimeServices()
+        {
+            ClearSaveWatchers();
+            _autoBackupTimer.Stop();
+            _incrementalTimer.Stop();
+            _toastTimer.Stop();
         }
 
         // ── Shared Network Configuration ─────────────────────────────────
@@ -923,6 +1160,12 @@ namespace ModelCopier.ViewModels
             OnPropertyChanged(nameof(ConfigLocationBadge));
 
             SelectedModel = Models.FirstOrDefault();
+            OnPropertyChanged(nameof(BatchSelectedCount));
+            OnPropertyChanged(nameof(HasBatchSelection));
+            OnPropertyChanged(nameof(BatchButtonText));
+            OnPropertyChanged(nameof(ExecuteActionLabel));
+            _ = RefreshAllModelTeklaVersionsAsync();
+            RefreshLiveSaveWatchers();
             StatusMessage = "Configuration reloaded from disk/network.";
         }
 
@@ -978,9 +1221,13 @@ namespace ModelCopier.ViewModels
                 try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
             }
 
-            if (Application.Current?.MainWindow != null)
+            if (Application.Current?.MainWindow != null && Application.Current.MainWindow.IsVisible)
             {
                 FlashWindow(Application.Current.MainWindow);
+            }
+            else
+            {
+                BackgroundNotificationRequested?.Invoke(title, message, !isSuccess);
             }
 
             _toastTimer.Stop();
@@ -1086,7 +1333,7 @@ namespace ModelCopier.ViewModels
             get
             {
                 var ver = typeof(MainViewModel).Assembly.GetName().Version;
-                return ver != null ? $"v{ver.Major}.{ver.Minor}.{ver.Build}" : "v2.1.0";
+                return ver != null ? $"v{ver.Major}.{ver.Minor}.{ver.Build}.{ver.Revision}" : "v2.1.0.0";
             }
         }
 
@@ -1103,9 +1350,11 @@ namespace ModelCopier.ViewModels
             return rev.ToString();
         }
 
-        public string BuildNumber => $"Build #{GetBuildStamp()}";
+        public string BuildNumber => $"Build {GetBuildStamp()}";
 
-        public string FullBuildDisplay => $"{AppVersion} • Build {GetBuildStamp()}";
+        public string FullBuildDisplay => $"{AppVersion} • {BuildNumber}";
+
+        public string FullVersionStatusDisplay => $"Version {AppVersion.TrimStart('v')} • {BuildNumber}";
 
         public string WindowTitle => $"BuildSmith Precision Suite — Tekla Model Copier [{FullBuildDisplay}]";
 
@@ -1113,7 +1362,7 @@ namespace ModelCopier.ViewModels
 
         // ── Visual Theming (Core + Top WPF-Inspired Themes) ──────────────
 
-        private string _selectedTheme = "Superhero Alliance";
+        private string _selectedTheme = "Grand Theft Auto";
         public IReadOnlyList<string> AvailableThemes => ThemeService.AvailableThemes;
 
         public string SelectedTheme
@@ -1190,6 +1439,9 @@ namespace ModelCopier.ViewModels
         public ICommand ToggleIncrementalSyncCommand      { get; }
         public ICommand SyncIncrementalNowCommand         { get; }
         public ICommand OpenIncrementalFolderCommand      { get; }
+        public ICommand OpenHistoryCommand                { get; }
+        public ICommand ExecuteBatchBackupCommand         { get; }
+        public ICommand ClearBatchSelectionCommand        { get; }
 
         private static void OpenFileOrFolder(string path)
         {
@@ -1225,6 +1477,19 @@ namespace ModelCopier.ViewModels
             var vm = new InquireBackupsViewModel(SelectedModel, _config, _configService);
             var dialog = new InquireBackupsDialog(vm) { Owner = Application.Current.MainWindow };
             dialog.ShowDialog();
+        }
+
+        private void ExecuteOpenHistory()
+        {
+            var vm = new HistoryViewModel(RecordsFilePath, Models);
+            var dialog = new HistoryDialog(vm) { Owner = Application.Current.MainWindow };
+            dialog.ShowDialog();
+        }
+
+        private void ExecuteClearBatchSelection()
+        {
+            foreach (var model in Models)
+                model.IsBatchSelected = false;
         }
 
         private void ExecuteLaunchInTekla()
@@ -1333,6 +1598,8 @@ namespace ModelCopier.ViewModels
                 _config.Models.Add(entry);
                 _configService.Save(_config);
                 SelectedModel = entry;
+                _ = RefreshAllModelTeklaVersionsAsync();
+                RefreshLiveSaveWatchers();
                 StatusMessage = $"Model '{entry.Name}' added.";
                 ShowToast("Model Added", $"Model '{entry.Name}' registered.");
             }
@@ -1486,6 +1753,8 @@ namespace ModelCopier.ViewModels
             if (addedCount > 0)
             {
                 _configService.Save(_config);
+                _ = RefreshAllModelTeklaVersionsAsync();
+                RefreshLiveSaveWatchers();
             }
 
             if (lastHandledModel != null)
@@ -1535,6 +1804,8 @@ namespace ModelCopier.ViewModels
                 _configService.Save(_config);
                 UpdateDestinationPreview();
                 _ = UpdateStorageInfoAsync();
+                _ = RefreshAllModelTeklaVersionsAsync();
+                RefreshLiveSaveWatchers();
                 StatusMessage = $"Model '{SelectedModel.Name}' updated.";
                 ShowToast("Model Updated", $"Changes saved for '{SelectedModel.Name}'.");
             }
@@ -1557,6 +1828,11 @@ namespace ModelCopier.ViewModels
             _config.Models.Remove(SelectedModel);
             Models.Remove(SelectedModel);
             _configService.Save(_config);
+            OnPropertyChanged(nameof(BatchSelectedCount));
+            OnPropertyChanged(nameof(HasBatchSelection));
+            OnPropertyChanged(nameof(BatchButtonText));
+            OnPropertyChanged(nameof(ExecuteActionLabel));
+            RefreshLiveSaveWatchers();
             StatusMessage = $"Model '{name}' removed.";
             ShowToast("Model Removed", $"Removed '{name}' from registry.");
         }
@@ -1565,23 +1841,31 @@ namespace ModelCopier.ViewModels
 
         private async void ExecuteCreateBackup(bool isAutomated)
         {
-            if (SelectedModel == null) return;
-
-            // Guard: model source exists
-            if (!Directory.Exists(SelectedModel.LiveModelPath))
+            if (!isAutomated && BatchSelectedCount >= 2)
             {
-                if (!isAutomated)
-                {
-                    CustomMessageBox.Show(
-                        $"Model folder '{SelectedModel.Name}' was not found in source path:\n\n{SelectedModel.SourcePath}\n\nExpected full path:\n{SelectedModel.LiveModelPath}\n\nThe application will only copy the model folder if it exists. Backup aborted.",
-                        "Model Folder Not Found",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                StatusMessage = $"Backup aborted: Model folder '{SelectedModel.Name}' does not exist in '{SelectedModel.SourcePath}'.";
+                var batchTargets = Models.Where(m => m.IsBatchSelected).ToList();
+                await RunReplicationForModelsAsync(batchTargets, isAutomated: false);
                 return;
             }
 
-            // Guard: at least one backup type must be ticked
+            if (SelectedModel == null) return;
+            await RunReplicationForModelsAsync(new[] { SelectedModel }, isAutomated);
+        }
+
+        private async Task ExecuteBatchBackupAsync()
+        {
+            var targets = Models.Where(m => m.IsBatchSelected).ToList();
+            if (targets.Count == 0 && SelectedModel != null)
+                targets.Add(SelectedModel);
+            if (targets.Count == 0) return;
+
+            await RunReplicationForModelsAsync(targets, isAutomated: false);
+        }
+
+        private async Task RunReplicationForModelsAsync(IReadOnlyList<ModelEntry> targets, bool isAutomated)
+        {
+            if (targets.Count == 0) return;
+
             if (!CreateReserveBackup && !CreateCheckerBackup)
             {
                 if (!isAutomated)
@@ -1594,42 +1878,7 @@ namespace ModelCopier.ViewModels
                 return;
             }
 
-            // Guard: required target paths must be set
-            if (CreateReserveBackup && string.IsNullOrWhiteSpace(SelectedModel.ReserveTargetPath))
-            {
-                if (!isAutomated)
-                {
-                    CustomMessageBox.Show(
-                        "Reserve Backup is ticked but the Reserve Target Path is not configured.\n" +
-                        "Please edit the model entry first.",
-                        "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
-                return;
-            }
-            if (CreateCheckerBackup && string.IsNullOrWhiteSpace(SelectedModel.CheckerTargetPath))
-            {
-                if (!isAutomated)
-                {
-                    CustomMessageBox.Show(
-                        "Checker Backup is ticked but the Checker Target Path is not configured.\n" +
-                        "Please edit the model entry first.",
-                        "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
-                return;
-            }
-
-            var model = SelectedModel;
-            var now = DateTime.Now;
-
-            // Compute hierarchical destination paths
-            string? reserveDest = CreateReserveBackup
-                ? BackupService.BuildBackupDestination(model.ReserveTargetPath, model.Name, now, TargetFolderSuffix)
-                : null;
-
-            string? checkerDest = CreateCheckerBackup
-                ? BackupService.BuildBackupDestination(model.CheckerTargetPath, model.Name, now, TargetFolderSuffix)
-                : null;
-
+            bool isBatch = targets.Count > 1;
             var options = new BackupOptions
             {
                 IncludeBakFiles      = IncludeBakFiles,
@@ -1638,171 +1887,264 @@ namespace ModelCopier.ViewModels
                 ExcludeTmpFiles      = true
             };
 
-            // ── Target Drive Free Space Pre-Check ────────────────────────
-            long sourceSize = await Task.Run(() => BackupService.GetDirectorySize(model.LiveModelPath, options));
-
-            if (reserveDest != null)
+            if (!isAutomated && string.IsNullOrWhiteSpace(TargetFolderSuffix))
             {
-                long resFree = BackupService.GetDriveFreeSpace(reserveDest);
-                if (resFree >= 0 && resFree < sourceSize)
-                {
-                    string msg = $"Insufficient disk space on Reserve backup volume:\n\n" +
-                                 $"• Required: {BackupService.FormatBytes(sourceSize)}\n" +
-                                 $"• Available: {BackupService.FormatBytes(resFree)}\n\n" +
-                                 "Backup aborted to prevent disk exhaustion.";
-                    if (!isAutomated)
-                        CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
-                    ShowToast("Disk Space Error", msg, isSuccess: false);
-                    StatusMessage = "Aborted: Insufficient disk space on Reserve drive.";
-                    return;
-                }
+                var prompt = CustomMessageBox.Show(
+                    "No target folder suffix is specified.\n\n" +
+                    "Having a suffix is helpful in avoiding clash with live Tekla Structures model when both are opened.\n\n" +
+                    "Are you sure you want to proceed without a suffix?",
+                    "No Suffix Specified",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (prompt != MessageBoxResult.Yes) return;
             }
 
-            if (checkerDest != null)
+            // Pre-flight validation & destination planning for each target model
+            var queue = new List<(ModelEntry Model, string? ReserveDest, string? CheckerDest)>();
+            var now = DateTime.Now;
+
+            foreach (var model in targets)
             {
-                long chkFree = BackupService.GetDriveFreeSpace(checkerDest);
-                if (chkFree >= 0 && chkFree < sourceSize)
+                if (!Directory.Exists(model.LiveModelPath))
                 {
-                    string msg = $"Insufficient disk space on Checker backup volume:\n\n" +
-                                 $"• Required: {BackupService.FormatBytes(sourceSize)}\n" +
-                                 $"• Available: {BackupService.FormatBytes(chkFree)}\n\n" +
-                                 "Backup aborted to prevent disk exhaustion.";
-                    if (!isAutomated)
-                        CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
-                    ShowToast("Disk Space Error", msg, isSuccess: false);
-                    StatusMessage = "Aborted: Insufficient disk space on Checker drive.";
-                    return;
+                    if (!isAutomated && !isBatch)
+                    {
+                        CustomMessageBox.Show(
+                            $"Model folder '{model.Name}' was not found in source path:\n\n{model.SourcePath}\n\nExpected full path:\n{model.LiveModelPath}\n\nThe application will only copy the model folder if it exists. Backup aborted.",
+                            "Model Folder Not Found",
+                            MessageBoxButton.OK, MessageBoxImage.Error);
+                        StatusMessage = $"Backup aborted: Model folder '{model.Name}' does not exist in '{model.SourcePath}'.";
+                        return;
+                    }
+                    continue;
                 }
+
+                if (CreateReserveBackup && string.IsNullOrWhiteSpace(model.ReserveTargetPath))
+                {
+                    if (!isAutomated && !isBatch)
+                    {
+                        CustomMessageBox.Show(
+                            "Reserve Backup is ticked but the Reserve Target Path is not configured.\nPlease edit the model entry first.",
+                            "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    continue;
+                }
+
+                if (CreateCheckerBackup && string.IsNullOrWhiteSpace(model.CheckerTargetPath))
+                {
+                    if (!isAutomated && !isBatch)
+                    {
+                        CustomMessageBox.Show(
+                            "Checker Backup is ticked but the Checker Target Path is not configured.\nPlease edit the model entry first.",
+                            "Missing Path", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    continue;
+                }
+
+                string suffixToUse = isBatch
+                    ? (!string.IsNullOrWhiteSpace(model.TargetFolderSuffix) ? model.TargetFolderSuffix : TargetFolderSuffix)
+                    : TargetFolderSuffix;
+
+                string? reserveDest = CreateReserveBackup
+                    ? BackupService.BuildBackupDestination(model.ReserveTargetPath, model.Name, now, suffixToUse)
+                    : null;
+
+                string? checkerDest = CreateCheckerBackup
+                    ? BackupService.BuildBackupDestination(model.CheckerTargetPath, model.Name, now, suffixToUse)
+                    : null;
+
+                long sourceSize = await Task.Run(() => BackupService.GetDirectorySize(model.LiveModelPath, options));
+
+                if (reserveDest != null)
+                {
+                    long resFree = BackupService.GetDriveFreeSpace(reserveDest);
+                    if (resFree >= 0 && resFree < sourceSize)
+                    {
+                        string msg = $"Insufficient disk space on Reserve volume for '{model.Name}':\n\n" +
+                                     $"• Required: {BackupService.FormatBytes(sourceSize)}\n" +
+                                     $"• Available: {BackupService.FormatBytes(resFree)}";
+                        if (!isAutomated)
+                            CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
+                        ShowToast("Disk Space Error", msg, isSuccess: false);
+                        StatusMessage = $"Aborted '{model.Name}': Insufficient disk space on Reserve drive.";
+                        if (!isBatch) return;
+                        continue;
+                    }
+                }
+
+                if (checkerDest != null)
+                {
+                    long chkFree = BackupService.GetDriveFreeSpace(checkerDest);
+                    if (chkFree >= 0 && chkFree < sourceSize)
+                    {
+                        string msg = $"Insufficient disk space on Checker volume for '{model.Name}':\n\n" +
+                                     $"• Required: {BackupService.FormatBytes(sourceSize)}\n" +
+                                     $"• Available: {BackupService.FormatBytes(chkFree)}";
+                        if (!isAutomated)
+                            CustomMessageBox.Show(msg, "Insufficient Disk Space", MessageBoxButton.OK, MessageBoxImage.Error);
+                        ShowToast("Disk Space Error", msg, isSuccess: false);
+                        StatusMessage = $"Aborted '{model.Name}': Insufficient disk space on Checker drive.";
+                        if (!isBatch) return;
+                        continue;
+                    }
+                }
+
+                if (!isAutomated && !isBatch)
+                {
+                    if (reserveDest != null && Directory.Exists(reserveDest) && Directory.EnumerateFileSystemEntries(reserveDest).Any())
+                    {
+                        var prompt = CustomMessageBox.Show(
+                            $"The Reserve backup destination folder is not empty:\n\n{reserveDest}\n\n" +
+                            "A backup may have already been created for this time slice.\n" +
+                            "Do you want to overwrite existing files?\n\n" +
+                            "(Click 'No' to cancel and change the suffix or wait a minute)",
+                            "Folder Not Empty",
+                            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                        if (prompt != MessageBoxResult.Yes) return;
+                    }
+
+                    if (checkerDest != null && Directory.Exists(checkerDest) && Directory.EnumerateFileSystemEntries(checkerDest).Any())
+                    {
+                        var prompt = CustomMessageBox.Show(
+                            $"The Checker backup destination folder is not empty:\n\n{checkerDest}\n\n" +
+                            "A backup may have already been created for this time slice.\n" +
+                            "Do you want to overwrite existing files?\n\n" +
+                            "(Click 'No' to cancel and change the suffix or wait a minute)",
+                            "Folder Not Empty",
+                            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                        if (prompt != MessageBoxResult.Yes) return;
+                    }
+                }
+
+                queue.Add((model, reserveDest, checkerDest));
             }
 
-            // ── Interactive collision and suffix warnings ────────────────
-            if (!isAutomated)
+            if (queue.Count == 0)
             {
-                if (string.IsNullOrWhiteSpace(TargetFolderSuffix))
-                {
-                    var prompt = CustomMessageBox.Show(
-                        "No target folder suffix is specified.\n\n" +
-                        "Having a suffix is helpful in avoiding clash with live Tekla Structures model when both are opened.\n\n" +
-                        "Are you sure you want to proceed without a suffix?",
-                        "No Suffix Specified",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning);
-
-                    if (prompt != MessageBoxResult.Yes) return;
-                }
-
-                if (reserveDest != null && Directory.Exists(reserveDest) && Directory.EnumerateFileSystemEntries(reserveDest).Any())
-                {
-                    var prompt = CustomMessageBox.Show(
-                        $"The Reserve backup destination folder is not empty:\n\n{reserveDest}\n\n" +
-                        "A backup may have already been created for this time slice.\n" +
-                        "Do you want to overwrite existing files?\n\n" +
-                        "(Click 'No' to cancel and change the suffix or wait a minute)",
-                        "Folder Not Empty",
-                        MessageBoxButton.YesNo, MessageBoxImage.Warning);
-
-                    if (prompt != MessageBoxResult.Yes) return;
-                }
-
-                if (checkerDest != null && Directory.Exists(checkerDest) && Directory.EnumerateFileSystemEntries(checkerDest).Any())
-                {
-                    var prompt = CustomMessageBox.Show(
-                        $"The Checker backup destination folder is not empty:\n\n{checkerDest}\n\n" +
-                        "A backup may have already been created for this time slice.\n" +
-                        "Do you want to overwrite existing files?\n\n" +
-                        "(Click 'No' to cancel and change the suffix or wait a minute)",
-                        "Folder Not Empty",
-                        MessageBoxButton.YesNo, MessageBoxImage.Warning);
-
-                    if (prompt != MessageBoxResult.Yes) return;
-                }
+                if (isBatch)
+                    ShowToast("Batch Replication", "No eligible models ready in batch selection.", isSuccess: false);
+                return;
             }
 
-            // --- Begin copy ---
-            IsBusy             = true;
-            ProgressPercentage = 0;
-            ProgressCopied     = 0;
-            ProgressTotal      = 0;
-            PeakCopySpeedMBps  = 0;
-            CopyFilesPerSecond = 0;
+            IsBusy              = true;
+            ProgressPercentage  = 0;
+            ProgressCopied      = 0;
+            ProgressTotal       = 0;
+            PeakCopySpeedMBps   = 0;
+            CopyFilesPerSecond  = 0;
             CopyTelemetryStatus = "PREPARING";
-            ProgressText       = "Preparing backup files…";
+            ProgressText        = isBatch ? $"Preparing batch replication ({queue.Count} models)…" : "Preparing backup files…";
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
 
-            var progress = new Progress<BackupProgress>(p =>
-            {
-                ProgressPercentage = p.Percentage;
-                ProgressCopied     = p.CopiedFiles;
-                ProgressTotal      = p.TotalFiles;
-                ProgressText       = $"Copying {p.CopiedFiles} / {p.TotalFiles}: {p.CurrentFile}  ({p.SkippedFiles} skipped)";
-                UpdateCopyTelemetry(p, "REPLICATING");
-            });
-
-            int totalCopied  = 0;
-            int totalSkipped = 0;
-            int totalRenamed = 0;
+            int totalCopied       = 0;
+            int totalSkipped      = 0;
+            int totalRenamed      = 0;
+            int modelsCompleted   = 0;
             TimeSpan totalDuration = TimeSpan.Zero;
+            string? firstDestSample = null;
 
             try
             {
-                if (reserveDest != null)
+                for (int i = 0; i < queue.Count; i++)
                 {
-                    StatusMessage = $"Creating Reserve backup for '{model.Name}'…";
-                    ProgressPercentage = 0;
-                    var result = await _backupService.CopyFolderAsync(model.LiveModelPath, reserveDest, options, progress, token);
-                    model.LastReserveBackup = DateTime.UtcNow;
+                    if (token.IsCancellationRequested) break;
+                    var (model, reserveDest, checkerDest) = queue[i];
+                    firstDestSample ??= reserveDest ?? checkerDest;
+                    string batchPrefix = isBatch ? $"[{i + 1}/{queue.Count} {model.Name}] " : string.Empty;
 
-                    totalCopied  += result.CopiedFiles;
-                    totalSkipped += result.SkippedFiles;
-                    totalRenamed += result.RenamedFiles.Count;
-                    totalDuration += result.Duration;
+                    var progress = new Progress<BackupProgress>(p =>
+                    {
+                        ProgressPercentage = p.Percentage;
+                        ProgressCopied     = p.CopiedFiles;
+                        ProgressTotal      = p.TotalFiles;
+                        ProgressText       = $"{batchPrefix}Copying {p.CopiedFiles} / {p.TotalFiles}: {p.CurrentFile}  ({p.SkippedFiles} skipped)";
+                        UpdateCopyTelemetry(p, isBatch ? "BATCH" : "REPLICATING");
+                    });
 
-                    BackupService.AppendRecord(
-                        RecordsFilePath, Environment.UserName, model.Name, reserveDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
-                }
+                    if (reserveDest != null)
+                    {
+                        StatusMessage = $"{batchPrefix}Creating Reserve backup for '{model.Name}'…";
+                        ProgressPercentage = 0;
+                        var result = await _backupService.CopyFolderAsync(model.LiveModelPath, reserveDest, options, progress, token);
+                        model.LastReserveBackup = DateTime.UtcNow;
 
-                if (checkerDest != null && !token.IsCancellationRequested)
-                {
-                    StatusMessage = $"Creating Checker backup for '{model.Name}'…";
-                    ProgressPercentage = 0;
-                    var result = await _backupService.CopyFolderAsync(model.LiveModelPath, checkerDest, options, progress, token);
-                    model.LastCheckerBackup = DateTime.UtcNow;
+                        totalCopied   += result.CopiedFiles;
+                        totalSkipped  += result.SkippedFiles;
+                        totalRenamed  += result.RenamedFiles.Count;
+                        totalDuration += result.Duration;
 
-                    totalCopied  += result.CopiedFiles;
-                    totalSkipped += result.SkippedFiles;
-                    totalRenamed += result.RenamedFiles.Count;
-                    totalDuration += result.Duration;
+                        BackupService.AppendRecord(
+                            RecordsFilePath, Environment.UserName, model.Name, reserveDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
+                    }
 
-                    BackupService.AppendRecord(
-                        RecordsFilePath, Environment.UserName, model.Name, checkerDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
+                    if (checkerDest != null && !token.IsCancellationRequested)
+                    {
+                        StatusMessage = $"{batchPrefix}Creating Checker backup for '{model.Name}'…";
+                        ProgressPercentage = 0;
+                        var result = await _backupService.CopyFolderAsync(model.LiveModelPath, checkerDest, options, progress, token);
+                        model.LastCheckerBackup = DateTime.UtcNow;
+
+                        totalCopied   += result.CopiedFiles;
+                        totalSkipped  += result.SkippedFiles;
+                        totalRenamed  += result.RenamedFiles.Count;
+                        totalDuration += result.Duration;
+
+                        BackupService.AppendRecord(
+                            RecordsFilePath, Environment.UserName, model.Name, checkerDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
+                    }
+
+                    modelsCompleted++;
                 }
 
                 _configService.Save(_config);
                 ProgressPercentage = 100;
-                ProgressText       = $"Completed ✓ ({totalCopied} files copied, {totalSkipped} skipped)";
-                StatusMessage      = $"Backup completed in {FormatDuration(totalDuration)} ({totalCopied} copied, {totalSkipped} skipped).";
+                ProgressText       = isBatch
+                    ? $"Batch completed ✓ ({modelsCompleted}/{queue.Count} models, {totalCopied} files copied)"
+                    : $"Completed ✓ ({totalCopied} files copied, {totalSkipped} skipped)";
+                StatusMessage      = isBatch
+                    ? $"Batch completed ({modelsCompleted} models) in {FormatDuration(totalDuration)} ({totalCopied} copied, {totalSkipped} skipped)."
+                    : $"Backup completed in {FormatDuration(totalDuration)} ({totalCopied} copied, {totalSkipped} skipped).";
 
-                // Refresh quote for each completed replication
                 NextQuote();
-
                 _ = UpdateStorageInfoAsync();
 
                 if (!isAutomated)
                 {
-                    // Surface Chime, Taskbar Flash, Toast Notification, and Completion Dialog only for manual replication
-                    ShowToast(
-                        "Replication Succeeded ✓",
-                        $"{model.Name} backed up in {FormatDuration(totalDuration)} ({totalCopied} files copied).");
+                    if (isBatch)
+                    {
+                        ShowToast(
+                            "Batch Replication Succeeded ✓",
+                            $"{modelsCompleted} model(s) backed up in {FormatDuration(totalDuration)} ({totalCopied} files copied).");
 
-                    string finishMsg = $"Model '{model.Name}' backup completed successfully!\n\n" +
-                                       $"• Files copied: {totalCopied}\n" +
-                                       $"• Database files renamed: {totalRenamed} (*.db1, *.db2 matching '{Path.GetFileName(reserveDest ?? checkerDest)}')\n" +
-                                       $"• Files skipped: {totalSkipped} (single-user converted, locks/bak skipped)\n" +
-                                       $"• Time taken: {FormatDuration(totalDuration)}";
+                        string batchMsg = $"Batch replication completed for {modelsCompleted} model(s)!\n\n" +
+                                          $"• Total files copied: {totalCopied}\n" +
+                                          $"• Database files renamed: {totalRenamed}\n" +
+                                          $"• Files skipped: {totalSkipped}\n" +
+                                          $"• Total time taken: {FormatDuration(totalDuration)}";
+                        CustomMessageBox.Show(batchMsg, "Batch Replication Succeeded", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        var singleModel = queue[0].Model;
+                        ShowToast(
+                            "Replication Succeeded ✓",
+                            $"{singleModel.Name} backed up in {FormatDuration(totalDuration)} ({totalCopied} files copied).");
 
-                    CustomMessageBox.Show(finishMsg, "Backup Succeeded", MessageBoxButton.OK, MessageBoxImage.Information);
+                        string finishMsg = $"Model '{singleModel.Name}' backup completed successfully!\n\n" +
+                                           $"• Files copied: {totalCopied}\n" +
+                                           $"• Database files renamed: {totalRenamed} (*.db1, *.db2 matching '{Path.GetFileName(firstDestSample)}')\n" +
+                                           $"• Files skipped: {totalSkipped} (single-user converted, locks/bak skipped)\n" +
+                                           $"• Time taken: {FormatDuration(totalDuration)}";
+
+                        CustomMessageBox.Show(finishMsg, "Backup Succeeded", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
                 }
             }
             catch (OperationCanceledException)

@@ -5,16 +5,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
     <AssemblyName>ModelCopier</AssemblyName>
     <RootNamespace>ModelCopier</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\$(AssemblyName)\</OutputPath>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <BuildStamp>$([System.DateTime]::Now.ToString('yyMMdd.HHmmss'))</BuildStamp>
-    <Version>2.1.0.2109</Version>
-    <AssemblyVersion>2.1.0.2109</AssemblyVersion>
-    <FileVersion>2.1.0.2109</FileVersion>
+    <Version>2.1.0.2126</Version>
+    <AssemblyVersion>2.1.0.2126</AssemblyVersion>
+    <FileVersion>2.1.0.2126</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <InformationalVersion>2.1.0 (Build $(BuildStamp))</InformationalVersion>
+    <InformationalVersion>$(Version) (Build $(BuildStamp))</InformationalVersion>
     <Product>BuildSmith Precision Suite — Tekla Model Copier</Product>
     <Company>M13 Precision Systems</Company>
     <Description>High-precision dual-target replication and backup manager for Tekla Structures models.</Description>
@@ -25,6 +29,11 @@
       <_Parameter1>BuildStamp</_Parameter1>
       <_Parameter2>$(BuildStamp)</_Parameter2>
     </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

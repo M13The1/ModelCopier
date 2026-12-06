@@ -18,6 +18,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Header -->
             <RowDefinition Height="Auto"/> <!-- Filters -->
+            <RowDefinition Height="Auto"/> <!-- Compact Analytics Summary Bar -->
             <RowDefinition Height="*"/>    <!-- History DataGrid + Raw Details -->
             <RowDefinition Height="Auto"/> <!-- Bottom Bar -->
         </Grid.RowDefinitions>
@@ -133,8 +134,62 @@
             </Grid>
         </Border>
 
+        <!-- Compact Analytics / Summary Bar -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource ToolbarBgBrush}"
+                BorderBrush="{DynamicResource BorderColorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,8">
+            <UniformGrid Rows="1" Columns="5">
+                <!-- Tile 1: Total Replications -->
+                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10,6" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="REPLICATIONS" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding TotalRunsText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,1,0,1"/>
+                        <TextBlock Text="{Binding TodayRunsText}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tile 2: Sync Type Mix -->
+                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10,6" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="TYPE MIX" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding IncrementalShareText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentTealBrush}" Margin="0,1,0,1"/>
+                        <TextBlock Text="{Binding BreakdownSubText}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tile 3: Average Duration -->
+                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10,6" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="AVG DURATION" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding AvgDurationText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource PrimaryLightBrush}" Margin="0,1,0,1"/>
+                        <TextBlock Text="{Binding TotalDurationText}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tile 4: Most Active Model -->
+                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10,6" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="TOP ACTIVE MODEL" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding TopModelText}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding TopModelText}" Margin="0,2,0,2"/>
+                        <TextBlock Text="{Binding TopModelCountText}" FontSize="10" Foreground="{DynamicResource AccentCyanBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tile 5: Coverage & Latest Activity -->
+                <Border Style="{DynamicResource NeumorphicSunkenBorderStyle}" Padding="10,6">
+                    <StackPanel>
+                        <TextBlock Text="COVERAGE" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <TextBlock Text="{Binding CoverageText}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentTealBrush}" Margin="0,1,0,1"/>
+                        <TextBlock Text="{Binding LatestTimestampText}" FontSize="10" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </Border>
+
         <!-- Audit Table & Details -->
-        <Grid Grid.Row="2" Margin="16,12">
+        <Grid Grid.Row="3" Margin="16,12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="130"/>
@@ -239,7 +294,7 @@
         </Grid>
 
         <!-- Footer -->
-        <Border Grid.Row="3"
+        <Border Grid.Row="4"
                 Background="{DynamicResource HeaderBgBrush}"
                 BorderBrush="{DynamicResource BorderColorBrush}"
                 BorderThickness="0,1,0,0"

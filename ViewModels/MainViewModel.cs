@@ -613,6 +613,7 @@ namespace ModelCopier.ViewModels
             var token = _cts.Token;
 
             int modelsProcessed = 0;
+            int modelsSkippedUnchanged = 0;
             int totalCopiedAcrossModels = 0;
             var now = DateTime.Now;
 
@@ -626,6 +627,21 @@ namespace ModelCopier.ViewModels
                     if (!Directory.Exists(model.LiveModelPath))
                     {
                         StatusMessage = $"Auto-backup skipped '{model.Name}': Model folder not found at '{model.LiveModelPath}'.";
+                        continue;
+                    }
+
+                    DateTime? db1WriteUtc = BackupService.GetPrimaryDb1LastWriteUtc(model.LiveModelPath, model.Name);
+                    DateTime? lastAutoRun = (model.LastReserveBackup, model.LastCheckerBackup) switch
+                    {
+                        (DateTime r, DateTime c) => r > c ? r : c,
+                        (DateTime r, null)       => r,
+                        (null, DateTime c)       => c,
+                        _                        => null
+                    };
+
+                    if (!BackupService.IsDb1Modified(db1WriteUtc, model.LastAutoBackupDb1WriteUtc, lastAutoRun))
+                    {
+                        modelsSkippedUnchanged++;
                         continue;
                     }
 
@@ -656,10 +672,13 @@ namespace ModelCopier.ViewModels
                         UpdateCopyTelemetry(p, "AUTO BACKUP");
                     });
 
+                    bool copiedAnyTarget = false;
+
                     if (reserveDest != null && !token.IsCancellationRequested)
                     {
                         var result = await _backupService.CopyFolderAsync(model.LiveModelPath, reserveDest, options, progress, token);
                         model.LastReserveBackup = DateTime.UtcNow;
+                        copiedAnyTarget = true;
                         totalCopiedAcrossModels += result.CopiedFiles;
                         BackupService.AppendRecord(
                             RecordsFilePath, Environment.UserName, model.Name, reserveDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
@@ -669,18 +688,34 @@ namespace ModelCopier.ViewModels
                     {
                         var result = await _backupService.CopyFolderAsync(model.LiveModelPath, checkerDest, options, progress, token);
                         model.LastCheckerBackup = DateTime.UtcNow;
+                        copiedAnyTarget = true;
                         totalCopiedAcrossModels += result.CopiedFiles;
                         BackupService.AppendRecord(
                             RecordsFilePath, Environment.UserName, model.Name, checkerDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
                     }
 
-                    modelsProcessed++;
+                    if (copiedAnyTarget)
+                    {
+                        model.LastAutoBackupDb1WriteUtc = db1WriteUtc;
+                        modelsProcessed++;
+                    }
                 }
 
-                _configService.Save(_config);
-                StatusMessage = $"Scheduled auto-backup completed silently for {modelsProcessed} model(s) ({totalCopiedAcrossModels} files copied).";
-                NextQuote();
-                _ = UpdateStorageInfoAsync();
+                if (modelsProcessed > 0)
+                {
+                    _configService.Save(_config);
+                    NextQuote();
+                    _ = UpdateStorageInfoAsync();
+                    StatusMessage = modelsSkippedUnchanged > 0
+                        ? $"Scheduled auto-backup completed for {modelsProcessed} model(s) ({totalCopiedAcrossModels} files copied, {modelsSkippedUnchanged} unchanged skipped)."
+                        : $"Scheduled auto-backup completed silently for {modelsProcessed} model(s) ({totalCopiedAcrossModels} files copied).";
+                }
+                else
+                {
+                    StatusMessage = modelsSkippedUnchanged > 0
+                        ? $"Scheduled auto-backup skipped: .db1 file unchanged for {modelsSkippedUnchanged} model(s)."
+                        : "Scheduled auto-backup: No eligible models were backed up.";
+                }
             }
             catch (Exception ex)
             {
@@ -873,6 +908,8 @@ namespace ModelCopier.ViewModels
                 int totalCopiedAcrossModels = 0;
                 int totalScannedAcrossModels = 0;
                 int modelsUpdatedCount = 0;
+                int modelsSyncedCount = 0;
+                int modelsSkippedUnchanged = 0;
 
                 for (int i = 0; i < targets.Count; i++)
                 {
@@ -896,6 +933,13 @@ namespace ModelCopier.ViewModels
                         continue;
                     }
 
+                    DateTime? db1WriteUtc = BackupService.GetPrimaryDb1LastWriteUtc(model.LiveModelPath, model.Name);
+                    if (!BackupService.IsDb1Modified(db1WriteUtc, model.LastIncrementalDb1WriteUtc, model.LastIncrementalBackup))
+                    {
+                        modelsSkippedUnchanged++;
+                        continue;
+                    }
+
                     string destination = BackupService.BuildIncrementalDestination(
                         model.IncrementalTargetPath, model.Name, model.TargetFolderSuffix);
 
@@ -913,6 +957,8 @@ namespace ModelCopier.ViewModels
                         model.LiveModelPath, destination, options, progress, cts.Token, syncTimestamp);
 
                     model.LastIncrementalBackup = DateTime.UtcNow;
+                    model.LastIncrementalDb1WriteUtc = db1WriteUtc;
+                    modelsSyncedCount++;
                     totalCopiedAcrossModels += result.CopiedFiles;
                     totalScannedAcrossModels += result.TotalScannedFiles;
                     if (result.CopiedFiles > 0) modelsUpdatedCount++;
@@ -921,19 +967,27 @@ namespace ModelCopier.ViewModels
                         RecordsFilePath, Environment.UserName, model.Name, destination, result);
                 }
 
-                _configService.Save(_config);
-                _ = UpdateStorageInfoAsync();
-                NextQuote();
-
-                if (totalCopiedAcrossModels > 0)
+                if (modelsSyncedCount > 0)
                 {
-                    IncrementalStatusText = $"Last sync: {totalCopiedAcrossModels} file(s) updated ({modelsUpdatedCount}/{targets.Count} models modified)";
-                    StatusMessage = $"Incremental sync completed silently: {totalCopiedAcrossModels} file(s) updated across {targets.Count} selected model(s).";
+                    _configService.Save(_config);
+                    _ = UpdateStorageInfoAsync();
+                    NextQuote();
                 }
-                else
+
+                if (modelsSyncedCount == 0 && modelsSkippedUnchanged > 0)
                 {
-                    IncrementalStatusText = $"Last sync: All {targets.Count} model(s) up-to-date";
-                    StatusMessage = $"Incremental sync: All {targets.Count} selected model(s) are up-to-date.";
+                    IncrementalStatusText = $"Skipped: .db1 unchanged ({modelsSkippedUnchanged} model(s))";
+                    StatusMessage = $"Incremental sync skipped: .db1 file unchanged since last sync ({modelsSkippedUnchanged} model(s)).";
+                }
+                else if (totalCopiedAcrossModels > 0)
+                {
+                    IncrementalStatusText = $"Last sync: {totalCopiedAcrossModels} file(s) updated ({modelsUpdatedCount}/{modelsSyncedCount} models modified)";
+                    StatusMessage = $"Incremental sync completed silently: {totalCopiedAcrossModels} file(s) updated across {modelsSyncedCount} model(s).";
+                }
+                else if (modelsSyncedCount > 0)
+                {
+                    IncrementalStatusText = $"Last sync: {modelsSyncedCount} model(s) up-to-date";
+                    StatusMessage = $"Incremental sync: {modelsSyncedCount} model(s) are up-to-date.";
                 }
             }
             catch (Exception ex)
@@ -2100,6 +2154,7 @@ namespace ModelCopier.ViewModels
                             RecordsFilePath, Environment.UserName, model.Name, checkerDest, result.Duration, result.IgnoredFiles, result.RenamedFiles);
                     }
 
+                    model.LastAutoBackupDb1WriteUtc = BackupService.GetPrimaryDb1LastWriteUtc(model.LiveModelPath, model.Name);
                     modelsCompleted++;
                 }
 

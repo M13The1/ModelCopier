@@ -21,6 +21,8 @@ namespace ModelCopier.Models
         private DateTime? _lastReserveBackup;
         private DateTime? _lastCheckerBackup;
         private DateTime? _lastIncrementalBackup;
+        private DateTime? _lastAutoBackupDb1WriteUtc;
+        private DateTime? _lastIncrementalDb1WriteUtc;
         private bool _includeBakFiles = false;
         private string _targetFolderSuffix = "_bak";
         private bool _enableAutoBackup = false;
@@ -216,6 +218,20 @@ namespace ModelCopier.Models
                 SetField(ref _lastIncrementalBackup, value);
                 OnPropertyChanged(nameof(LastIncrementalBackupDisplay));
             }
+        }
+
+        /// <summary>UTC LastWriteTime of the primary .db1 file captured at the last Auto/Reserve/Checker backup.</summary>
+        public DateTime? LastAutoBackupDb1WriteUtc
+        {
+            get => _lastAutoBackupDb1WriteUtc;
+            set => SetField(ref _lastAutoBackupDb1WriteUtc, value);
+        }
+
+        /// <summary>UTC LastWriteTime of the primary .db1 file captured at the last Incremental sync.</summary>
+        public DateTime? LastIncrementalDb1WriteUtc
+        {
+            get => _lastIncrementalDb1WriteUtc;
+            set => SetField(ref _lastIncrementalDb1WriteUtc, value);
         }
 
         // ── Computed / display-only properties (not serialised) ──────────

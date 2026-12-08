@@ -520,9 +520,66 @@ namespace ModelCopier.Services
         }
 
         /// <summary>
+        /// Gets the primary .db1 file's UTC last-write timestamp in <paramref name="liveModelPath"/>.
+        /// Checks &lt;ModelName&gt;.db1 first, then falls back to top-level *.db1 files (excluding xslib.db1 unless sole match).
+        /// Returns null when no .db1 file exists.
+        /// </summary>
+        public static DateTime? GetPrimaryDb1LastWriteUtc(string liveModelPath, string modelName)
+        {
+            if (string.IsNullOrWhiteSpace(liveModelPath) || !Directory.Exists(liveModelPath))
+                return null;
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(modelName))
+                {
+                    string namedDb1 = Path.Combine(liveModelPath, $"{modelName.Trim()}.db1");
+                    if (File.Exists(namedDb1))
+                        return File.GetLastWriteTimeUtc(namedDb1);
+                }
+
+                var topDb1s = Directory.EnumerateFiles(liveModelPath, "*.db1", SearchOption.TopDirectoryOnly).ToList();
+                var preferred = topDb1s
+                    .Where(p => !string.Equals(Path.GetFileName(p), "xslib.db1", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                var candidates = preferred.Count > 0 ? preferred : topDb1s;
+                if (candidates.Count == 0)
+                    return null;
+
+                return candidates.Max(File.GetLastWriteTimeUtc);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Determines whether the model's .db1 file has been modified since the last recorded backup watermark.
+        /// Returns false when no .db1 file exists or when the timestamp matches within a 1.0s filesystem tolerance.
+        /// </summary>
+        public static bool IsDb1Modified(
+            DateTime? currentDb1WriteUtc,
+            DateTime? lastRecordedDb1WriteUtc,
+            DateTime? lastBackupRunUtc)
+        {
+            if (!currentDb1WriteUtc.HasValue)
+                return false;
+
+            if (lastRecordedDb1WriteUtc.HasValue)
+                return Math.Abs((currentDb1WriteUtc.Value - lastRecordedDb1WriteUtc.Value).TotalSeconds) > 1.0;
+
+            if (lastBackupRunUtc.HasValue)
+                return currentDb1WriteUtc.Value > lastBackupRunUtc.Value.AddSeconds(1.0);
+
+            return true;
+        }
+
+        /// <summary>
         /// Maps the relative destination path for incremental backups.
-        /// Model database files ((modelname)*.db* in root) receive a timestamp suffix (_yyyyMMdd_HHmm)
-        /// before their database extension, allowing multiple database backups to accumulate for the user to choose from.
+        /// Model database files ((modelname)*.db* in root) receive a timestamp suffix (_yyyyMMdd_HHmmss)
+        /// before their database extension, allowing multiple database backups to accumulate without collisions within the 5s debounce window.
         /// Other files retain their standard relative path.
         /// </summary>
         public static string MapIncrementalDestinationRelativePath(
@@ -534,7 +591,7 @@ namespace ModelCopier.Services
             if (IsModelDatabaseFile(relativePath, sourceModelName, out string dbExtension))
             {
                 string cleanTarget = targetModelName.Trim();
-                string timeSuffix = timestamp.ToString("yyyyMMdd_HHmm");
+                string timeSuffix = timestamp.ToString("yyyyMMdd_HHmmss");
                 string sep = cleanTarget.EndsWith("_") ? "" : "_";
                 return $"{cleanTarget}{sep}{timeSuffix}{dbExtension}";
             }
